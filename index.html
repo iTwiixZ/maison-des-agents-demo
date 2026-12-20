@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>Maison des agents</title>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Maison des agents</title>
 <style>
 body{margin:0;background:#1d1b2a;color:#e8e6ef;font:13px system-ui;display:flex;height:100vh}
 #stage{flex:1;min-width:0;position:relative;overflow:hidden}#stage canvas{position:absolute;left:0;top:0}#ov{pointer-events:none}
@@ -15,8 +15,48 @@ button{background:#3a374a;color:#e8e6ef;border:0;border-radius:4px;padding:5px 9
 #winb .rep{max-width:72ch;font-size:14px;line-height:1.55;overflow-wrap:anywhere}#winb .rep a{color:#9fc0ff}#winb .rep p{margin:0 0 10px}#winb .rep ul{margin:0 0 10px;padding-left:20px}#winb .rep code{background:#252336;padding:1px 4px}#winb .rep pre{background:#252336;padding:8px;overflow:auto}
 #winb .tl{display:grid;grid-template-columns:minmax(120px,210px) 1fr 58px;gap:3px 10px;align-items:center}#winb .tr{position:relative;height:16px;background:#252336}#winb .tr u{position:absolute;top:2px;bottom:2px;min-width:2px}#winb .ax{position:relative;height:16px;font-size:11px;color:#a39fba}#winb .ax span{position:absolute;transform:translateX(-50%)}
 #winb .bars{display:flex;align-items:flex-end;gap:3px;height:46px}#winb .bars div{flex:1;min-width:14px;max-width:34px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;font-size:10px;text-align:center;color:#a39fba}#winb .bars u{display:block;min-height:1px}#winb .q{height:8px;background:#34323f;margin:4px 0}#winb .q u{display:block;height:100%}
-@media(max-width:800px){body{flex-direction:column;height:auto}#stage{flex:none;width:100%;height:100vh}aside{width:auto}}
-</style><div id=stage><canvas id=ov></canvas><div id=dash></div><div id=memp hidden></div><div id=bar></div></div><dialog id=reg aria-label="Registres de la maison"><header id=winh></header><div id=winb tabindex=0></div></dialog><aside><div id=sum></div><h3>En ce moment</h3><div id=doing></div><h3>Veilles · résultats</h3><div id=vei></div><div id=card></div><div id=inc></div><h3>Discussions entre agents</h3><div id=log></div><h3 style="margin-top:14px">Règles apprises des fautes</h3><div id=rules></div></aside>
+:focus-visible{outline:2px solid #ffe391;outline-offset:-2px}
+#stage canvas{touch-action:none}aside,#bar{overscroll-behavior:contain}
+#directory{max-height:40vh;overflow:auto;margin:8px 0 16px}
+#directory button,#doing button{width:100%;display:block;text-align:left;background:#252336;overflow-wrap:anywhere}
+#directory button:hover,#doing button:hover{background:#39364c}
+#directory i,#doing i{color:#c4bfd6}
+#agentFilter{width:100%;box-sizing:border-box;padding:8px;background:#1d1b2a;color:#fff;border:1px solid #756d8a}
+@media(pointer:coarse){button,#bar button{min-height:44px;min-width:44px}#reg header{max-height:35vh;overflow:auto}}
+@media(max-width:800px){body{flex-direction:column;height:auto;max-width:100vw}#stage,aside{min-width:0;box-sizing:border-box}#dash:empty{display:none}#stage{flex:none;width:100%;height:64svh}aside{width:100%;height:36svh}}
+#control{margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid #39364b}
+#control summary{cursor:pointer;line-height:2;color:#f4d396}
+#control label,#actions button{display:block;text-align:left;margin:6px 0}
+#control select,#control input[type=number]{background:#272537;color:inherit;padding:5px;border:1px solid #544e6e;border-radius:4px;max-width:48%}
+#actions{max-height:34vh;overflow:auto}#actions button{width:100%;overflow-wrap:anywhere}
+#privacy[aria-pressed=true]{background:#f4d396;color:#201e2c}
+#pianoDialog{background:#211e30;color:#f5eee4;max-width:90vw;border:2px solid #af8252;border-radius:8px;padding:18px;box-sizing:border-box}
+#pianoDialog::backdrop{background:#090712bb}
+#pianoDialog label{font-size:16px;font-weight:600;color:#f2c744}
+#songChoice{display:block;width:100%;margin:12px 0;padding:7px;background:#14131a;color:inherit;border:1px solid #66597c;font:inherit}
+#songChoice option{padding:5px 10px}#pianoDialog [value=play]{background:#f2c744;color:#161420}
+</style><dialog id=pianoDialog aria-labelledby=pianoTitle><form method=dialog>
+<label for=songChoice id=pianoTitle>♫ Le répertoire de Maestro</label>
+<select id=songChoice size=10></select>
+<button value=play>Jouer</button> <button value=random>Au hasard</button> <button value=close>Fermer</button>
+</form></dialog><div id=stage><canvas id=ov></canvas><div id=dash></div><div id=memp hidden></div><div id=bar></div></div><dialog id=reg aria-label="Registres de la maison"><header id=winh></header><div id=winb tabindex=0></div></dialog><aside><div id=sum></div><section id=control aria-label="Suivi de la maison">
+<button id=privacy>Confidentialité</button>
+<details><summary id=signals>Sources</summary><div id=health></div></details>
+<details id=queue><summary>À traiter · <span id=countActions>0</span></summary>
+<select id=byTool aria-label="Filtrer par outil"></select> <select id=byProject aria-label="Filtrer par projet"></select>
+<label><input type=checkbox id=onlyNew checked> Non lus</label>
+<div id=actions></div></details>
+<details><summary>Réglages des alertes</summary>
+<form id=preferences>
+<label><input name=ask type=checkbox> Réponse attendue</label>
+<label><input name=veille type=checkbox> Veille</label>
+<label><input name=fin type=checkbox> Mission terminée</label>
+<label><input name=blocage type=checkbox> Blocage</label>
+<label>Erreurs avant convocation <input type=number name=threshold min=1 max=100 required></label>
+<label>Délai en secondes <input type=number name=delay min=0 max=3600 required></label>
+<button>Enregistrer</button> <output role=status></output>
+</form></details></section>
+<h3>En ce moment</h3><div id=doing></div><h3>Tous les agents</h3><input id=agentFilter type=search aria-label="Filtrer par outil, projet, nom ou statut" placeholder="Outil, projet, nom, statut…"><div id=directory></div><h3>Veilles · résultats</h3><div id=vei></div><div id=card></div><div id=inc></div><h3>Discussions entre agents</h3><div id=log></div><h3 style="margin-top:14px">Règles apprises des fautes</h3><div id=rules></div></aside>
 <script>
 /* DÉMO STATIQUE : aucun serveur, aucune donnée réelle. Les agents, tâches et chiffres ci-dessous sont inventés. */
 (()=>{const S={
@@ -1420,12 +1460,23 @@ button{background:#3a374a;color:#e8e6ef;border:0;border-radius:4px;padding:5px 9
  }
 },AT=S.at,json=(o,st=200)=>new Response(JSON.stringify(o),{status:st,headers:{'content-type':'application/json'}});
 const shift=(v,d)=>Array.isArray(v)?v.map(x=>shift(x,d)):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,shift(x,d)])):(typeof v==='number'&&v>1e12&&Math.abs(v-AT)<60*864e5?v+d:v);
-const real=window.fetch.bind(window);
-window.fetch=(u,o)=>{const p=String(u);if(!p.startsWith('/api'))return real(u,o);const d=Date.now()-AT;
-if(p==='/api')return Promise.resolve(json(shift(S.api,d)));if(p==='/api/registres')return Promise.resolve(json(shift(S.reg,d)));
-if(p==='/api/rapport')return Promise.resolve(json({},404));if(p==='/api/mem')return Promise.resolve(json({error:'Démo : mémoire non connectée'}));
+const start=Date.now(),real=window.fetch.bind(window);
+window.fetch=(u,o)=>{const p=String(u).split('?')[0];if(!p.startsWith('/api'))return real(u,o);const d=Date.now()-AT;
+const copy=obj=>String(u).includes('?private=1')?JSON.parse(JSON.stringify(obj,(k,v)=>{
+  if(['project','task','say','text','step','act','cwd','model','res'].includes(k))return '';
+  if(['chat','rules','acts','projects'].includes(k))return [];
+  return k==='name'?'Anonyme':v;
+})):obj;
+S.api.sources=Object.fromEntries(['claude','codex','opencode'].map(k=>[k,{status:'ok',lastOk:AT}]));
+S.api.prefs??={ask:true,veille:true,fin:true,blocage:true,threshold:3,delay:0};
+if(p==='/api/alertes'){const body=JSON.parse(o.body);S.api.alertes=body.on;if(body.prefs)S.api.prefs=body.prefs;return Promise.resolve(json({ok:true}))}
+const state=shift(S.api,d);
+for(const a of state.agents){const original=S.api.agents.find(v=>v.id===a.id);for(const k of ['born','ask','t','fin'])if(original[k])a[k]=original[k]+start-AT}
+state.agents[0].ask=start;state.agents[0].openCount=2;
+if(p==='/api')return Promise.resolve(json(copy(state)));if(p==='/api/registres')return Promise.resolve(json(copy(shift(S.reg,d))));
+if(p==='/api/rapport')return Promise.resolve(json({title:'Bilan fictif',tool:'codex',files:[],text:'Tri terminé.',t:start}));if(p==='/api/mem')return Promise.resolve(json({error:'Démo : mémoire non connectée'}));
 return Promise.resolve(json({ok:false,demo:true}))};
-addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='Démo : agents et données inventés, rien ne vient d’un vrai poste.';b.style.cssText='position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:99;background:#000c;color:#fff;font:12px system-ui;padding:4px 12px;border-radius:12px;pointer-events:none';document.body.append(b)})})();
+addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='Démo : agents et données inventés, rien ne vient d’un vrai poste.';b.style.cssText='margin:8px 0;background:#000c;color:#fff;font:12px system-ui;padding:4px 12px;border-radius:12px;pointer-events:none';document.querySelector('aside').append(b)})})();
 </script>
 <script src="vendor/pixi.min.js"></script>
 <script>
@@ -1457,9 +1508,13 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // ---- Décor (dessiné sur un canvas 2D, puis envoyé au GPU comme une texture, à chaque changement de phase ou d'agrandissement) ----
 let FORCE=null,WX=[11,0].includes(new Date().getMonth())?'neige':'clair';const phase=()=>{if(FORCE)return FORCE;const h=new Date().getHours();return h>=21||h<6?'night':h>=19||h<8?'dusk':'day'};let PH=phase();const LAMPS=[],SH=[];let LO=0;
 const SKY={day:['#bfe3f5','#e3f3fa'],dusk:['#f2a65a','#f7d99a'],night:['#141a33','#1d2752']};
+const month=new Date().getMonth()
 function win(px,py,w,h){R(B,px-2,py-2,w+4,h+4,'#7a5636');R(B,px,py,w,h,SKY[PH][0]);R(B,px,py+h*.55,w,h*.45,SKY[PH][1]);
   if(PH==='night'){for(let i=0;i<5;i++)R(B,px+3+(i*37)%(w-6),py+3+(i*23)%(h*.5|0),1,1,'#fff');R(B,px+w-9,py+4,4,4,'#f3efd0')}
-  R(B,px+w/2-1,py,2,h,'#7a5636');R(B,px,py+h/2-1,w,2,'#7a5636');if(PH==='day')R(B,px+3,py+3,5,2,'#fff8');R(B,px-6,py-4,7,h+8,'#8a5a9a');R(B,px+w-1,py-4,7,h+8,'#8a5a9a');R(B,px-3,py+h+2,w+6,3,'#9a7046')}
+  R(B,px+w/2-1,py,2,h,'#7a5636');R(B,px,py+h/2-1,w,2,'#7a5636');if(PH==='day')R(B,px+3,py+3,5,2,'#fff8');R(B,px-6,py-4,7,h+8,'#8a5a9a');R(B,px+w-1,py-4,7,h+8,'#8a5a9a');R(B,px-3,py+h+2,w+6,3,'#9a7046')
+  if(month>=8&&month<11)for(let i=0;i<5;i++)R(B,px+4+(i*7)%(w-8),py+h-2-(i*11)%(h-8),3,2,i%2?'#b75830':'#efae44')
+  if(month>=2&&month<5){R(B,px+4,py+h-4,9,6,'#a94e32');for(let i=0;i<3;i++)R(B,px+4+i*3,py+h-12+i%2*3,3,8-i%2*3,'#579955')}
+}
 function plant(px,py,s){R(B,px-6*s,py-8*s,12*s,8*s,'#b9683e');R(B,px-7*s,py-9*s,14*s,2*s,'#d58a58');for(let i=0;i<7;i++){const a=i/7*3.1-.1;R(B,px+Math.cos(a+3.1)*7*s-3*s,py-14*s-Math.sin(a)*9*s,6*s,6*s,i%2?'#4a9a45':'#6dbb5a')}R(B,px-s,py-14*s,2*s,6*s,'#3b7a38')}
 function shelf(px,py,w,h){R(B,px,py,w,h,'#7a5636');R(B,px+2,py+2,w-4,h-4,'#4d331e');const rows=Math.floor((h-4)/22);for(let r=0;r<rows;r++){const y=py+2+r*22+20;R(B,px+2,y,w-4,2,'#7a5636');for(let b=px+4;b<px+w-6;b+=5){const bh=10+rnd()*8|0;R(B,b,y-bh,4,bh,['#c0504d','#4b7fb5','#e0b040','#5a9a5a','#8a5ab5','#d9d2c0'][rnd()*6|0])}}}
 function frame(px,py,w,h,c){R(B,px,py,w,h,'#7a5636');R(B,px+2,py+2,w-4,h-4,c);R(B,px+4,py+h-9,w-8,3,'#fff6')}
@@ -1498,18 +1553,68 @@ function leisureBG(){const F=UY; // salle de détente : salon, bornes d'arcade, 
   R(B,294,34,112,48,'#6b4a2e');R(B,297,37,106,42,'#2d86a8');R(B,297,37,106,10,'#4aa8c8');R(B,297,73,106,6,'#d9c28a');for(const [px,h] of [[304,14],[336,10],[380,16]]){R(B,px,73-h,2,h,'#2f8a4a');R(B,px+2,73-h+3,2,h-3,'#3fae5c')}R(B,356,66,7,7,'#8a8fa3');LG.push([350,58,170,0x4ac8ff,'aq']);   // aquarium
   frame(186,44,30,24,'#e0a060');frame(430,NOEL?22:46,16,22,'#8fb5d9');plant(76,F,1);lamp(182,F);if(NOEL)sapin(440,F);else plant(440,F,1);
   for(let X=470,lim=W-(ORD.indexOf('L')%2?50:0);X+60<lim;X+=142){win(X,38,40,48);if(X+86<lim)plant(X+66,F,1)}}
-let BO=innerWidth>700,VROOM=null,DRAG=null,SUPCLICK=false;const SEC={fl:true,rm:true,tl:false},UC={s:1,dx:0,dy:0};let BASE={ox0:0,oy0:0,kf:1};const DECO={on:false,item:'plant'},DN={plant:'Plante',picture:'Tableau',rug:'Tapis',lamp:'Lampadaire',balloon:'Ballons'};let DECOR=[];try{DECOR=JSON.parse(localStorage.getItem('maison-deco')||'[]').filter(d=>d&&DN[d.t])}catch{}
+let CALM=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+try{const value=localStorage.getItem('maison-calme');if(value!==null)CALM=value==='oui'}catch{}
+let BO=innerWidth>700,VROOM=null,DRAG=null,SUPCLICK=false;const SEC={fl:true,rm:true,tl:false},UC={s:1,dx:0,dy:0};let BASE={ox0:0,oy0:0,kf:1};const PAINT={'#a8452f':'Brique','#2f6f8a':'Pétrole','#527a51':'Mousse','#895580':'Prune'};const DECO={on:false,item:'plant',color:'#a8452f',selected:null,undo:null},DN={plant:'Plante',picture:'Tableau',rug:'Tapis',lamp:'Lampadaire',balloon:'Ballons',books:'Bureau et livres',clock:'Horloge',flags:'Fanions',reading:'Liseuse',mountain:'Tableau · sommets',sea:'Tableau · vagues'};let DECOR=[];try{DECOR=JSON.parse(localStorage.getItem('maison-deco')||'[]').filter(d=>d&&Object.hasOwn(DN,d.t))}catch{}
+for(const d of DECOR)if(d.fl==='L'&&d.x<0){d.fl='G';try{localStorage.setItem('maison-deco',JSON.stringify(DECOR))}catch{}}   // la salle de réunion est passée au rez-de-chaussée : sa déco suit
+// La migration attend la construction de la pièce. Les abscisses sont locales.
+function decorRooms(fl){
+ const annex=AN.filter(a=>a.floor===fl).map(a=>({room:a.id,left:a.x0,width:AW}))
+ const offices=ROOMS.map(r=>({room:r.k+'-'+r.r,left:r.X,width:RW}))
+ return annex.concat(fl==='G'?[{room:'hall',left:0,width:66},...offices,{room:'sortie',left:66+offices.length*RW,width:W-66-offices.length*RW}]:[{room:fl,left:0,width:W}])
+}
+function resolveDecor(d){
+ if(FY[d.fl]===undefined)return
+ const room=decorRooms(d.fl).find(r=>d.room?r.room===d.room:d.x>=r.left&&d.x<r.left+r.width)
+ if(!room)return
+ if(!d.room){d.room=room.room;d.x-=room.left;saveDecor()}
+ return room.left+d.x
+}
+function saveDecor(){try{localStorage.setItem('maison-deco',JSON.stringify(DECOR))}catch{toastC('Décor non enregistré')}}
+function changeDecor(next){
+ DECO.undo=DECOR;DECOR=next;DECO.selected=null;saveDecor();renderBar()
+}
+function decorTarget(){
+ if(mouse[0]<0)return
+ const sx=Math.round((mouse[0]-CV.ox)/CV.k-XO),sy=(mouse[1]-CV.oy)/CV.k-TOP
+ const fl=ORD.find(f=>sy>=FY[f]-108&&sy<=FY[f]+4)
+ if(!fl||VIS.size&&!VIS.has(fl))return
+ const item=DECO.selected||{t:DECO.item,c:DECO.color},pad=item.t==='rug'?22:14
+ const room=decorRooms(fl).find(r=>(!VROOM||r.room===VROOM)&&sx>=r.left+pad&&sx<=r.left+r.width-pad)
+ const hit=DECOR.find(d=>d.fl===fl&&Math.abs(resolveDecor(d)-sx)<12)
+ return {hit,spot:room&&{...item,fl,room:room.room,x:sx-room.left}}
+}
+function decorClick(){
+ const {hit,spot}=decorTarget()||{}
+ if(hit&&hit!==DECO.selected){DECO.selected=hit;renderBar();toastC('Cliquez pour déplacer ou choisissez Retirer');return}
+ if(!spot){toastC('Choisissez une surface libre dans une pièce');return}
+ changeDecor([...DECOR.filter(d=>d!==DECO.selected),spot])
+}
 function renderBar(){const nm=f=>f==='T'?'Terrasse':f==='B'?'Sous-sol':f==='D'?'Directeur':f==='L'?'Détente':f==='G'?'Rez-de-chaussée':'Repos '+(+f.slice(1)+1);
   const sec=(id,t,inner)=>`<button class=h data-f="sec:${id}">${t} ${SEC[id]?'▴':'▾'}</button>`+(SEC[id]?inner:'');
   const fl=[...ORD].reverse().map(f=>`<button data-f="${f}" class="${!VROOM&&(!VIS.size||VIS.has(f))?'on':''}">${nm(f)}</button>`).join('');
   const rm=AN.map(a=>`<button data-f="room:${a.id}" class="${VROOM===a.id?'on':''}">${SPEC[a.id].n}</button>`).join('')||'<i style="color:#8f8aa6;font-size:11px">Aucune aile construite</i>';
-  const view='<button data-f="*">Tout afficher</button><button data-f="DASH">Tableau ▤</button><button data-f="REG">Registres 📖</button><button data-f="RC">Recentrer</button><button data-f="#">Panneau ◧</button><button data-f="F">Plein écran ⛶</button><button data-f="WIN">Nouvelle fenêtre ↗</button>';
-  const tools=`<button data-f="SND">Son : ${SOUND?'on 🔊':'off 🔇'}</button><button data-f="AL" aria-pressed="${!!data.alertes}">Alertes Windows : ${data.alertes?'on 🔔':'off 🔕'}</button><button data-f="HR">Heure : ${{day:'jour',dusk:'soir',night:'nuit'}[FORCE]||'auto'}</button><button data-f="WX">Météo : ${WX}</button><button data-f="PH">📸 Photo de groupe</button><button data-f="EV">✨ Événement</button><button data-f="DEC" class="${DECO.on?'on':''}">🪴 Décorer</button>`+(DECO.on?Object.keys(DN).map(k=>`<button data-f="dec:${k}" class="${DECO.item===k?'on':''}">· ${DN[k]}</button>`).join(''):'');
-  bar.innerHTML=`<button data-f="menu">${BO?'✕ Menu':'☰ Menu'}</button>`+(BO?sec('fl','Étages',fl)+sec('rm','Pièces',rm)+'<hr>'+view+'<hr>'+sec('tl','Outils',tools):'')}
+  const view='<button data-f="*">Tout afficher</button><button data-f="DASH">Tableau ▤</button><button data-f="piano">♫ Piano</button><button data-f="REG">Registres 📖</button><button data-f="RC">Recentrer</button><button data-f=plus>＋ Agrandir</button><button data-f=minus>− Réduire</button><button data-f=agents>Tous les agents</button><button data-f="#">Panneau ◧</button><button data-f="F">Plein écran ⛶</button><button data-f="WIN">Nouvelle fenêtre ↗</button>';
+  const tools=`<button data-f=calm aria-pressed="${CALM}">Calme : ${CALM?"oui":"non"}</button><button data-f="SND" aria-pressed="${SOUND}">Son : ${SOUND?'on 🔊':'off 🔇'}</button><button data-f="AL" aria-pressed="${!!data.alertes}">Alertes Windows : ${data.alertes?'on 🔔':'off 🔕'}</button><button data-f="HR">Heure : ${{day:'jour',dusk:'soir',night:'nuit'}[FORCE]||'auto'}</button><button data-f="WX">Météo : ${WX}</button><button data-f="PH">📸 Photo de groupe</button><button data-f="EV">✨ Événement</button><button data-f="DEC" class="${DECO.on?'on':''}">🪴 Décorer</button>`+(DECO.on?`<button data-f=undo ${DECO.undo?'':'disabled'}>↶ Annuler</button><button data-f=remove ${DECO.selected?'':'disabled'}>Retirer la sélection</button>`+Object.entries(PAINT).map(([c,label])=>`<button data-f="paint:${c}" aria-pressed="${c===DECO.color}"><span style="color:${c}">■</span> ${label}</button>`).join('')+Object.keys(DN).map(k=>`<button data-f="dec:${k}" class="${DECO.item===k?'on':''}">· ${DN[k]}</button>`).join(''):'');
+  const focused=bar.contains(document.activeElement)&&document.activeElement.dataset.f
+  bar.innerHTML=`<button data-f="menu">${BO?'✕ Menu':'☰ Menu'}</button>`+(BO?sec('fl','Étages',fl)+sec('rm','Pièces',rm)+'<hr>'+view+'<hr>'+sec('tl','Outils',tools):'')
+  for(const b of bar.querySelectorAll('button')){
+    if(b.hasAttribute('class')&&!b.classList.contains('h'))b.setAttribute('aria-pressed',String(b.classList.contains('on')))
+    if(b.dataset.f===focused)b.focus({preventScroll:true})
+  }
+}
 bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f,nx=(arr,v)=>arr[(arr.indexOf(v)+1)%arr.length],reset=()=>{stopFollow(true);renderCard()};
-  if(f==='menu')BO=!BO;else if(f.startsWith('sec:'))SEC[f.slice(4)]=!SEC[f.slice(4)];else if(f==='*'){VIS.clear();VROOM=null;reset()}else if(f==='RC')reset();else if(f==='REG')winOpen(winTab);else if(f==='DASH'){DASH=!DASH;dashRender()}else if(f==='#'){const a=document.querySelector('aside');a.style.display=a.style.display==='none'?'':'none'}else if(f==='F'){document.fullscreenElement?document.exitFullscreen():stg.requestFullscreen()}
+  if(f==='piano')return openPiano()
+  if(f==='agents')return openDirectory()
+  else if(f==='plus'||f==='minus')return zoomAt(stg.clientWidth/2,stg.clientHeight/2,f==='plus'?1.25:.8)
+  else if(f==='calm'){CALM=!CALM;FLASH=0;try{localStorage.setItem('maison-calme',CALM?'oui':'non')}catch{}}
+  else if(f==='menu')BO=!BO;else if(f.startsWith('sec:'))SEC[f.slice(4)]=!SEC[f.slice(4)];else if(f==='*'){VIS.clear();VROOM=null;reset()}else if(f==='RC')reset();else if(f==='REG')winOpen(winTab);else if(f==='DASH'){DASH=!DASH;dashRender()}else if(f==='#'){const a=document.querySelector('aside');a.style.display=a.style.display==='none'?'':'none'}else if(f==='F'){document.fullscreenElement?document.exitFullscreen():stg.requestFullscreen()}
   else if(f==='WIN')window.open(location.href,'maison','width=1500,height=950');else if(f==='SND')toggleSound();else if(f==='AL'){api('/api/alertes',{on:!data.alertes}).then(r=>{if(r.ok)data.alertes=!data.alertes;else toastC('Interrupteur refusé par le serveur');renderBar()}).catch(()=>toastC('Serveur injoignable'))}
-  else if(f==='HR')FORCE=nx([null,'day','dusk','night'],FORCE);else if(f==='WX')WX=nx(['clair','pluie','orage','neige'],WX);else if(f==='PH')startGroup();else if(f==='EV')startEvent();else if(f==='DEC')DECO.on=!DECO.on;else if(f.startsWith('dec:'))DECO.item=f.slice(4);
+  else if(f==='HR')FORCE=nx([null,'day','dusk','night'],FORCE);else if(f==='WX')WX=nx(['clair','pluie','orage','neige'],WX);else if(f==='PH')startGroup();else if(f==='EV')startEvent();else if(f==='DEC'){DECO.on=!DECO.on;DECO.selected=null}
+  else if(f==='remove')return changeDecor(DECOR.filter(d=>d!==DECO.selected))
+  else if(f==='undo'){if(DECO.undo){DECOR=DECO.undo;DECO.undo=DECO.selected=null;saveDecor()}}
+  else if(f.startsWith('paint:')){DECO.color=f.slice(6);if(DECO.selected)return changeDecor(DECOR.map(d=>d===DECO.selected?{...d,c:DECO.color}:d))}
+  else if(f.startsWith('dec:')){DECO.item=f.slice(4);DECO.selected=null}
   else if(f.startsWith('room:')){VROOM=f.slice(5);VIS.clear();reset()}
   else{VROOM=null;reset();if(e.ctrlKey||e.shiftKey||e.metaKey){VIS.has(f)?VIS.delete(f):VIS.add(f)}else VIS.size===1&&VIS.has(f)?VIS.clear():(VIS.clear(),VIS.add(f))}renderBar()};
 // Étage du directeur. Repères fixes : tableau des règles (66-194), fenêtre (228-316), boîte des veilles (288-332), bureau centré sur DX. À droite de 450, des meubles remplissent la largeur disponible.
@@ -1567,12 +1672,28 @@ function groundBG(){ // rez-de-chaussée : une salle par aile
     R(B,X+54,134,1,17,'#555');R(B,X+49,151,11,3,'#444');R(B,X+50,154,9,2,'#ffe9b0');LG.push([X+54,154,70,0xffe3a0,'str'])}   // suspension lumineuse, sous l'enseigne
   shafts(ws)}
 // ---- Annexes (ailes latérales), terrasse et sous-sol : se débloquent quand la population de la maison grandit ----
-const AW=170,SKYH=70,ANN=[['meeting',6,'L','L'],['music',8,'L','R'],['cinema',12,'L','R']],TH={basement:10,terrace:16};   // [id, nombre d'agents requis, étage, côté]
+const AW=170,SKYH=70,ANN=[['meeting',6,'G','L'],['music',8,'L','R'],['cinema',12,'L','R'],['workshop',14,'L','R']],TH={basement:10,terrace:16};   // [id, nombre d'agents requis, étage, côté]
 const BUILT=new Set(),SPC={};let AN=[],XO=0,XR=0,WT=500,hasT=false,hasB=false,base0=SKYH+138;
 const spotOf=(k,t,x,floor)=>{const o=SPC[k]||(SPC[k]={t,floor});o.x=x;return o};
 function awall(x0,F,col,t){t=t??F-110;R(B,x0,t,AW,F-t,col);for(let px=x0;px<x0+AW;px+=10)R(B,px,t,1,F-t,'rgba(0,0,0,.05)');R(B,x0,t,AW,3,'rgba(0,0,0,.12)');R(B,x0,F-24,AW,24,'rgba(0,0,0,.08)');
   R(B,x0,t-6,AW,6,'#6b4a2e');R(B,x0,F,AW,10,'#8a6240');R(B,x0,F,AW,2,'#b58557');R(B,x0,t-6,2,F-t+16,'#4d331e');R(B,x0+AW-2,t-6,2,F-t+16,'#4d331e');return t}
 const SPEC={
+ workshop:{n:'Atelier des projets',sp:[['plans',42],['plans',85]],draw(x,F){
+   awall(x,F,'#cbdad2')
+   R(B,x+16,F-86,96,46,'#775234');R(B,x+19,F-83,90,40,'#35678b')
+   for(let i=0;i<8;i++)R(B,x+23+i*11,F-82,1,38,'#ffffff25')
+   for(let i=0;i<4;i++)R(B,x+20,F-79+i*10,88,1,'#ffffff25')
+   for(const dx of [24,100])R(B,x+dx,F-80,3,3,'#f9be54')
+   R(B,x+20,F-16,88,4,'#976846');for(const dx of [23,100])R(B,x+dx,F-12,4,12,'#684326')
+ },dyn(g,x,F){
+   const active=data.agents.filter(a=>a.status==='working'&&!firedSet.has(a.id))
+   const projects=[...new Set(active.map(a=>a.project).filter(Boolean))]
+   for(let j=0;j<Math.min(8,projects.length);j++){
+     const n=active.filter(a=>a.project===projects[j]).length
+     Rg(g,x+25+j*10,F-49-Math.min(24,n*4),6,Math.min(24,n*4),'#f8deb4')
+   }
+ }},
+
  music:{n:'Salon de musique',sp:[['juke',104],['juke',120]],draw(x0,F){const t=awall(x0,F,'#e6d9ea');R(B,x0+24,F-54,62,54,'#2a2118');R(B,x0+24,F-54,62,4,'#4a3a2a');R(B,x0+28,F-28,54,5,'#fff');for(let i=0;i<8;i++)R(B,x0+31+i*6,F-28,3,3,'#111');R(B,x0+46,F-48,22,12,'#fafafa');
    R(B,x0+126,F-68,30,68,'#c23f4c');R(B,x0+126,F-68,30,8,'#e0568a');R(B,x0+130,F-58,22,22,'#222');R(B,x0+130,F-30,22,6,'#f2c744');R(B,x0+160,F-46,8,46,'#333');frame(x0+60,t+14,28,20,'#a67c1a');frame(x0+12,t+22,18,18,'#8fb5d9');LG.push([x0+141,F-47,90,0xff9ad0,'juke'])},
   dyn(g,x0,F,o,t){const p=['#5ee6ff','#e0568a','#f2c744','#5fbf80'],on=o(104)||o(120);for(let i=0;i<4;i++)Rg(g,x0+131+i*5,F-57,4,20,p[(i+(t/(on?6:30)|0))%4],.8);const now=Date.now();for(const i in PRESSED)if(now<PRESSED[i])Rg(g,x0+28+i*6,F-28,5,5,'#ffe07a')}},
@@ -1589,6 +1710,10 @@ const SPEC={
 function terraceBG(){const F=DY; // terrasse : toit ouvert, barbecue, transats, télescope, guirlandes
   R(B,0,F,W,7,'#8a6a4a');for(let px=0;px<W;px+=18)R(B,px,F,1,7,'#6b4a2e');R(B,0,F,W,2,'#b58557');R(B,0,F+7,W,3,'#4d331e');hole(ORD.indexOf('T')-1,F,10);
   R(B,0,-32,W,3,'#d9d2c0');for(let px=0;px<W;px+=20)R(B,px,-32,2,34,'#d9d2c0');
+  if(month>=2&&month<8)for(const x of [70,402]){
+    R(B,x,-8,32,8,'#aa5c3c')
+    for(let i=0;i<5;i++){R(B,x+3+i*6,-15-i%2*3,2,7+i%2*3,'#548547');R(B,x+2+i*6,-18-i%2*3,4,4,i%2?'#ffd670':'#f590ae')}
+  }
   R(B,134,-24,34,24,'#2a2a2a');R(B,134,-28,34,6,'#444');R(B,148,-34,3,6,'#444');R(B,170,-12,2,12,'#444');
   for(const cx of [230,272]){R(B,cx-18,-8,36,8,'#e0a060');R(B,cx-18,-8,36,2,'#f2c080');R(B,cx-18,-22,6,16,'#e0a060');R(B,cx-4,-72,2,64,'#ccc');R(B,cx-26,-78,52,8,'#e0568a');R(B,cx-26,-78,52,2,'#f28cb0')}
   R(B,338,-20,2,20,'#8a8fa3');R(B,332,-20,14,2,'#8a8fa3');R(B,334,-40,28,6,'#8a8fa3');R(B,356,-42,8,10,'#5a5f73');
@@ -1610,7 +1735,18 @@ function skyBG(){const c=PH==='night'?['#0b0f26','#1d2752']:PH==='dusk'?['#e8894
   if(NOEL){snow(0,GY+TOP+2,XO);snow(XO+W,GY+TOP+2,XR)}}
 // ---- Mobilier et décor supplémentaires : plus aucune pièce ne reste un simple cadre ----
 const EXTRA={
- meeting(x0,F){const t=F-110;R(B,x0+8,F-2,154,2,'#2f6f8a');plant(x0+10,F,1.1);R(B,x0+152,F-34,14,34,'#6b4a2e');R(B,x0+154,F-44,10,10,'#c0c0c8');R(B,x0+156,F-31,6,5,'#fff');R(B,x0+80,t+3,14,5,'#555');R(B,x0+84,t+8,6,2,'#333');
+ workshop(x,F){
+   R(B,x+118,F-82,40,82,'#724b33')
+   for(let j=0;j<4;j++)for(let i=0;i<7;i++){
+     const h=12+(j+i)%5
+     R(B,x+121+i*5,F-4-20*j-h,4,h,['#9da863','#924143','#d5a862','#4b8797'][(i+j)%4])
+     R(B,x+121+i*5,F-7-20*j,4,1,'#f4d7a7')
+   }
+   R(B,x+62,F-29,3,13,'#84552e');R(B,x+58,F-32,12,4,'#555863')
+   R(B,x+78,F-18,18,2,'#efe5c9');R(B,x+30,F-19,16,3,'#e1ac38')
+ },
+
+ meeting(x0,F){const t=F-110;R(B,x0+8,F-2,154,2,'#2f6f8a');R(B,x0+158,F-3,24,3,'#2f6f8a');for(const dx of [160,178])R(B,x0+dx,F-3,2,3,'#e0b84a');plant(x0+10,F,1.1);R(B,x0+152,F-34,14,34,'#6b4a2e');R(B,x0+154,F-44,10,10,'#c0c0c8');R(B,x0+156,F-31,6,5,'#fff');R(B,x0+80,t+3,14,5,'#555');R(B,x0+84,t+8,6,2,'#333');
    R(B,x0+157,t+13,12,12,'#7a5636');R(B,x0+159,t+15,8,8,'#f5efe0');R(B,x0+162,t+16,1,4,'#222');R(B,x0+162,t+19,3,1,'#222');R(B,x0+28,F-21,10,3,'#fafafa');R(B,x0+60,F-21,8,3,'#e8d6b6');R(B,x0+96,F-22,4,4,'#c23f4c');R(B,x0+112,F-26,12,8,'#333');R(B,x0+113,F-25,10,6,'#5ee6ff');R(B,x0+16,t+64,3,10,'#5b8def');R(B,x0+22,t+64,3,10,'#c23f4c')},
  cinema(x0,F){const t=F-110;R(B,x0+8,t+12,9,64,'#8a2f3a');R(B,x0+153,t+12,9,64,'#8a2f3a');R(B,x0+8,t+12,154,4,'#6b2230');for(let i=0;i<5;i++){R(B,x0+11,t+16+i*12,1,10,'#a3434f');R(B,x0+156,t+16+i*12,1,10,'#a3434f')}R(B,x0+148,t+3,16,6,'#2f8a4a');R(B,x0+150,t+5,12,2,'#9aff9a');
    for(const dx of [42,85,128])R(B,x0+dx-15,F-46,30,10,'#5a2430');R(B,x0+148,F-34,18,34,'#c23f4c');R(B,x0+150,F-30,14,16,'#ffe9a0');R(B,x0+152,F-26,4,4,'#fff');R(B,x0+158,F-24,4,4,'#fff');R(B,x0+148,F-38,18,5,'#f2c744');for(let i=0;i<9;i++)R(B,x0+6+i*17,F-3,3,2,'#f2c744')},
@@ -1706,20 +1842,28 @@ function charTex(a,pose,wag=0){const id=ident(a),key=id.key+pose+(wag?'~':'');  
   return TXC[key]=nearest(src)}
 
 // ---- Placement : état -> lieu (au travail/café = salle de l'outil ; endormi/fini = lit ; faute en attente = bureau du directeur) ----
-let HOT=[],chan=0,toast=null,CV={k:1,ox:0,oy:0};const arcF=[-999,-999],lampOff=new Set(),food=[],fish=[0,1,2,3,4].map(q=>({x:300+q*18,y:44+q*5,v:(q%2?-1:1)*(.15+q*.04),dir:1})),LS={},SL={},P={director:{x:DX,y:DY,floor:'D',flip:false}},HOME={},visits=[],seen=new Set(),firedSet=new Set();let first=true,firstFired=true,data={agents:[],chat:[],incidents:[],fired:[],rules:[]},tick=0,mouse=[-9,-9],hovId=null,sel=null,pend=new Set(),leaving=[],AGLAST={};
-const RANK={working:0,idle:1,wait:1,done:2,sleep:3},zoneOf=a=>pend.has(a.id)?'DIR':a.status==='sleep'||a.status==='done'?'U':'D'+a.tool;
-const slotPos=(z,i)=>{if(z==='OUT')return{x:-16,floor:'G',y:GY};if(z==='DIR')return{x:124+i*32,floor:'D',y:FY.D};
+let agentHits=[],HOT=[],chan=0,toast=null,CV={k:1,ox:0,oy:0};const arcF=[-999,-999],lampOff=new Set(),food=[],fish=[0,1,2,3,4].map(q=>({x:300+q*18,y:44+q*5,v:(q%2?-1:1)*(.15+q*.04),dir:1})),LS={},SL={},P={director:{x:DX,y:DY,floor:'D',flip:false}},HOME={},visits=[],seen=new Set(),firedSet=new Set();let first=true,firstFired=true,data={agents:[],chat:[],incidents:[],fired:[],rules:[]},tick=0,mouse=[-9,-9],hovId=null,sel=null,pend=new Set(),leaving=[],AGLAST={};
+let dtFrames=1,simTime=0,nextPurge=300;
+const stairsOpen=new Map();
+const RANK={working:0,idle:1,wait:1,done:2,sleep:3},zoneOf=a=>pend.has(a.id)?'DIR':!a.ask&&(a.status==='sleep'||a.status==='done')?'U':'D'+a.tool;
+const slotPos=(z,i)=>{if(i<0){const dir=z==='DIR';return {x:(dir?78:roomsOf(z.slice(1))[0].X-38)+((-i-1)%3)*12,floor:dir?'D':'G',y:dir?FY.D:GY}}if(z==='OUT')return{x:-XO-16,floor:'G',y:GY};if(z==='DIR')return{x:124+i*32,floor:'D',y:FY.D};
   if(z==='U'){const j=Math.floor(i/BPF);return{x:92+(i%BPF)*46,floor:'U'+j,y:FY['U'+j]}}
   const rm=roomsOf(z.slice(1))[Math.floor(i/3)]||ROOMS[0];return{x:rm.X+24+(i%3)*34,floor:'G',y:GY}},
   CAP=z=>z==='U'?nDorm*BPF:z==='DIR'?6:nR[z.slice(1)]*3;
+let waiting=[];
 function assign(all){const ids=new Set(all.map(a=>a.id));for(const id in SL)if(!ids.has(id))delete SL[id];
-  const order=[...all].sort((p,q)=>RANK[p.status]-RANK[q.status]||q.t-p.t),used={};
-  for(const a of order){const s=SL[a.id];if(s&&(s.zone!==zoneOf(a)||s.i>=CAP(s.zone)))delete SL[a.id];else if(s)(used[s.zone]??=new Set()).add(s.i)}
-  for(const a of order){if(SL[a.id])continue;const z=zoneOf(a),u=used[z]??=new Set();for(let i=0;i<CAP(z);i++)if(!u.has(i)){u.add(i);SL[a.id]={zone:z,i};break}}}
+  const fifo=new Map(waiting.map((a,i)=>[a.id,i]));waiting=[];
+  const order=[...all].sort((p,q)=>(fifo.get(p.id)??Infinity)-(fifo.get(q.id)??Infinity)||RANK[p.status]-RANK[q.status]||q.t-p.t),used={};
+  for(const a of order){const s=SL[a.id];if(s&&(s.i<0||s.zone!==zoneOf(a)||s.i>=CAP(s.zone)))delete SL[a.id];else if(s)(used[s.zone]??=new Set()).add(s.i)}
+  for(const a of order){if(SL[a.id])continue;const z=zoneOf(a),u=used[z]??=new Set();for(let i=0;i<CAP(z);i++)if(!u.has(i)){u.add(i);SL[a.id]={zone:z,i};break}
+    if(!SL[a.id]&&z!=='U'){waiting.push(a);SL[a.id]={zone:z,i:-waiting.length}}
+  }
+}
 // Agrandissement : on ne rétrécit jamais pendant la session (évite que tout bouge). Les actifs ont toujours une place, jusqu'au plafond MAXR salles par outil.
 function grow(all){const act={claude:0,codex:0,opencode:0};let sl=0;
-  for(const a of all){if(pend.has(a.id))continue;if(a.status==='sleep'||a.status==='done')sl++;else act[a.tool]++}
+  for(const a of all){if(pend.has(a.id))continue;if(!a.ask&&(a.status==='sleep'||a.status==='done'))sl++;else act[a.tool]++}
   let ch=false;for(const k of KEYS){const n=Math.min(MAXR,Math.max(1,Math.ceil(act[k]/3)));if(n>nR[k]){nR[k]=n;ch=true}}
+  if(!BUILT.has('meeting')&&all.some(c=>c.parent&&!c.plan&&!c.loose&&all.some(b=>b.id===c.parent&&b.boss&&!b.ph))){BUILT.add('meeting');ch=true}
   const nt=all.filter(a=>!pend.has(a.id)).length;for(const [id,th] of ANN)if(nt>=th&&!BUILT.has(id)){BUILT.add(id);ch=true}for(const id in TH)if(nt>=TH[id]&&!BUILT.has(id)){BUILT.add(id);ch=true}   // la maison s'agrandit avec la population
   if(ch)layout();OVER=Math.max(0,sl-MAXD*BPF);const d=Math.min(MAXD,Math.max(1,Math.ceil(sl/BPF)));if(d>nDorm){nDorm=d;ch=true}
   if(ch){layout();for(const p of Object.values(P))if(FY[p.floor]!==undefined){p.y=FY[p.floor];p.stair=false}rebuild()}}   // les étages ont bougé : chacun reste sur le sien (et l'escalier emprunté a pu disparaître)
@@ -1730,31 +1874,40 @@ function purge(list){const ids=new Set(['director',...list.map(o=>o.a.id),...dat
   const now=Date.now();for(let i=visits.length-1;i>=0;i--)if(visits[i].until<now)visits.splice(i,1);if(pt.length>1500)pt.splice(0,pt.length-1500)}
 const REST={};   // agents « terminés » qui ont fini leur détente : ils vont dormir
 function move(a,ov){const s=ov||SL[a.id],S=slotPos(s.zone,s.i),now=Date.now(),seatX=S.x-(s.zone==='U'?2:4);
-  const p=P[a.id]||(P[a.id]={x:a.ph?-14:seatX,y:a.ph?GY:S.y,floor:a.ph?'G':S.floor,next:now+3000+Math.random()*6000,cafe:false,flip:false,born0:now});HOME[a.id]={x:S.x,floor:S.floor};
-  if(a.status!=='done')delete REST[a.id];const grp=GR&&GR.until>now&&!ov;
+  const p=P[a.id]||(P[a.id]={x:a.ph?-XO-14:seatX,y:a.ph?GY:S.y,floor:a.ph?'G':S.floor,next:now+3000+Math.random()*6000,cafe:false,flip:false,born0:now});HOME[a.id]={x:S.x,floor:S.floor};
+  if(a.status!=='done')delete REST[a.id];const priority=ov||s.zone==='DIR'||a.ask||p.returning||s.i<0,grp=!priority&&!LS[a.id]?.meet&&GR&&GR.until>now;
+  if(priority){delete LS[a.id];p.cafe=false}
   const zc=p.zc;p.zc=s.zone;let L=LS[a.id];const free=()=>LSPOTS.filter(q=>q.t!=='meet'&&!Object.values(LS).some(o=>o.sp===q)),pick=f=>f[Math.random()*f.length|0];
   if(L&&((s.zone!=='U'&&!L.meet)||(L.rec&&a.status!=='done'))){delete LS[a.id];L=null;if(a.status!=='done')delete REST[a.id]}
   else if(L&&L.until&&now>L.until){if(now<L.end){const c=L.meet?[]:free().filter(q=>q.t!==L.sp.t);if(c.length){L.sp=pick(c);L.until=0;L.dur=25000+Math.random()*30000}else L.until=now+5000}else{if(L.rec)REST[a.id]=1;delete LS[a.id];L=null}}   // l'agent change d'activité jusqu'à la fin de sa soirée
-  if(!L&&!ov&&zc&&zc!==s.zone&&s.zone==='U'&&zc[0]==='D'&&zc!=='DIR'){const sp=a.veille?{t:'inbox',x:296+Math.random()*24,floor:'D'}:pick(free());if(sp)L=LS[a.id]=a.veille?{sp,until:0,end:0,total:0,dur:7000}:{sp,until:0,end:0,total:70000+Math.random()*110000,dur:25000+Math.random()*30000}}   // une veille terminée dépose son rapport dans la boîte du directeur ; les autres passent par une pièce avant de dormir
-  if(!L&&!ov&&!a.ph&&a.status==='done'&&s.zone==='U'&&!REST[a.id]){const f=free();if(f.length){const sp=pick(f);L=LS[a.id]={sp,until:0,end:now+90000+Math.random()*120000,total:0,dur:30000+Math.random()*40000,rec:true};if(now-p.born0<1500){p.floor=sp.floor||'L';p.x=sp.x;p.y=FY[p.floor]}}}   // un agent « terminé » se détend dans les pièces (salon, arcade, cinéma, terrasse, cave…) tant qu'il est terminé, au lieu de dormir tout de suite
-  let tx=seatX,tf=S.floor;const v=visits.find(v=>v.from===a.id&&v.until>now&&HOME[v.to]&&HOME[v.to].floor===p.floor&&p.floor===S.floor);
-  if(v)tx=HOME[v.to].x+30;
-  else if(S.floor==='G'){if(a.status==='idle'&&now>p.next){p.cafe=!p.cafe;p.next=now+(p.cafe?4500:9000+Math.random()*9000)}if(a.status!=='idle')p.cafe=false;if(p.cafe)tx=(roomsOf(a.tool)[Math.floor(s.i/3)]||ROOMS[0]).X+RW-26}
+  if(!L&&!priority&&zc&&zc!==s.zone&&s.zone==='U'&&zc[0]==='D'&&zc!=='DIR'){const sp=a.veille?{t:'inbox',x:296+Math.random()*24,floor:'D'}:pick(free());if(sp)L=LS[a.id]=a.veille?{sp,until:0,end:0,total:0,dur:7000}:{sp,until:0,end:0,total:70000+Math.random()*110000,dur:25000+Math.random()*30000}}   // une veille terminée dépose son rapport dans la boîte du directeur ; les autres passent par une pièce avant de dormir
+  if(!L&&!priority&&!a.ph&&a.status==='done'&&s.zone==='U'&&!REST[a.id]){const f=free();if(f.length){const sp=pick(f);L=LS[a.id]={sp,until:0,end:now+90000+Math.random()*120000,total:0,dur:30000+Math.random()*40000,rec:true};if(now-p.born0<1500){p.floor=sp.floor||'L';p.x=sp.x;p.y=FY[p.floor]}}}   // un agent « terminé » se détend dans les pièces (salon, arcade, cinéma, terrasse, cave…) tant qu'il est terminé, au lieu de dormir tout de suite
+  let tx=seatX,tf=S.floor;const v=!priority&&!L&&visits.find(v=>v.from===a.id&&v.until>now&&HOME[v.to]&&SL[v.to]&&!LS[v.to]&&!pend.has(v.to)&&SL[v.to].zone!=='U'&&s.zone!=='U');
+  if(v){tx=HOME[v.to].x+22;tf=HOME[v.to].floor;p.cafe=false}
+  else if(!priority&&!L&&S.floor==='G'){if(a.status==='idle'&&now>p.next){p.cafe=!p.cafe;p.next=now+(p.cafe?4500:9000+Math.random()*9000)}if(a.status!=='idle')p.cafe=false;if(p.cafe)tx=(roomsOf(a.tool)[Math.floor(s.i/3)]||ROOMS[0]).X+RW-26}
   if(L){tf=L.sp.floor||'L';tx=L.sp.x}
   if(grp){tf='G';const n=Math.floor((W-60)/26);if(GR.x[a.id]===undefined){const i=GR.n++;GR.x[a.id]=30+(i%n)*26+(i/n&1)*13}tx=GR.x[a.id]}   // photo de groupe au rez-de-chaussée
   let gx=tx,gy=FY[p.floor];
   // p.stair : une fois au pied de l'escalier, on va jusqu'en haut quoi qu'il arrive (sinon l'agent oscille au pied, croyant en être sorti)
   if(p.stair){gx=STAIRS[p.floor+'>'+p.hop][1];gy=FY[p.hop];if(Math.abs(p.x-gx)<1.5&&Math.abs(p.y-gy)<1.5){p.floor=p.hop;p.stair=false}}
   else if(p.floor!==tf){const nf=ORD[ORD.indexOf(p.floor)+Math.sign(ORD.indexOf(tf)-ORD.indexOf(p.floor))],fromX=STAIRS[p.floor+'>'+nf][0];gx=fromX;
-    if(Math.abs(p.x-fromX)<1.5&&Math.abs(p.y-gy)<1.5){p.stair=true;p.hop=nf}}
-  const dx=gx-p.x,dy=gy-p.y,d=Math.hypot(dx,dy),moving=d>1;if(moving){const st=Math.min((s.zone==='OUT'?.9:.55)*(window.SPEED||1),d);p.x+=dx/d*st;p.y+=dy/d*st;if(Math.abs(dx)>.2)p.flip=dx<0}else{p.x=gx;p.y=gy}
-  if(L&&!moving&&p.floor===(L.sp.floor||'L')){if(!L.until){L.until=now+L.dur;if(!L.end)L.end=now+L.total}p.flip=false}
+    const stair=p.floor+'>'+nf;
+    if(!ov&&s.zone!=='DIR'&&simTime<(stairsOpen.get(stair)||0)){gx+=Math.sign(p.x-fromX||1)*9}
+    else if(Math.abs(p.x-fromX)<1.5&&Math.abs(p.y-gy)<1.5){p.stair=true;p.hop=nf;stairsOpen.set(stair,simTime+18)}}
+  const dx=gx-p.x,dy=gy-p.y,d=Math.hypot(dx,dy),moving=d>1;if(moving){const st=Math.min((s.zone==='OUT'?.9:.55)*(window.SPEED||1)*dtFrames,d);p.x+=dx/d*st;p.y+=dy/d*st;if(Math.abs(dx)>.2)p.flip=dx<0}else{p.x=gx;p.y=gy}
+  if(!moving&&!p.stair&&p.floor===tf&&Math.abs(p.x-tx)<1){
+    p.returning=false;
+    if(v&&!v.arrived){v.arrived=true;v.until=now+6000}
+  }
+  if(L&&!moving&&p.floor===(L.sp.floor||'L')){if(L.meet)L.arrived=true;else if(!L.until){L.until=now+L.dur;if(!L.end)L.end=now+L.total}p.flip=false}
   const bedNow=!moving&&!L&&!grp&&s.zone==='U'&&p.floor===S.floor;if(!bedNow)p.bedAt=0;else if(!p.bedAt)p.bedAt=now-p.born0<1500?1:now;   // arrivé au lit à l'instant, ou déjà couché au chargement ?
   if(grp&&!moving)p.flip=false;
-  const seated=!moving&&!grp&&p.floor==='G'&&S.floor==='G'&&!p.cafe&&!v&&s.zone!=='OUT';if(seated||(!moving&&s.zone==='DIR'))p.flip=false;
+  const seated=s.i>=0&&!moving&&!p.stair&&!L&&!grp&&Math.abs(p.x-seatX)<1&&p.floor==='G'&&S.floor==='G'&&!p.cafe&&!v&&s.zone!=='OUT';if(seated||(!moving&&s.zone==='DIR'))p.flip=false;
   // profondeur : un personnage qui marche passe au premier plan (5 px plus bas), donc devant les lits et les bureaux au lieu de les traverser
-  p.lane=(p.lane||0)+((moving&&!p.stair?5:0)-(p.lane||0))*.12;
-  return{x:p.x,y:p.y+p.lane,moving,seated,bed:bedNow,bedAt:p.bedAt,act:L&&!grp&&!moving&&p.floor===(L.sp.floor||'L')?L.sp:null,talk:!!v&&!moving,S,s}}
+  p.offset??=hash(a.id)%3;
+  const lane=moving&&!p.stair?(dx>0?4:8)+p.offset:s.i<0&&!L?8:0;
+  p.lane=(p.lane||0)+(lane-(p.lane||0))*(1-Math.pow(.88,dtFrames));
+  return{x:p.x,y:p.y+p.lane,moving,seated,bed:bedNow,bedAt:p.bedAt,act:L&&!grp&&!moving&&p.floor===(L.sp.floor||'L')?L.sp:null,talk:!!v?.arrived&&!moving,S,s}}
 
 // ---- Rendu WebGL (PixiJS) ----
 const nearest=c=>{const t=PIXI.Texture.from(c);t.source.scaleMode='nearest';return t};
@@ -1811,25 +1964,193 @@ const TUNES={
  valse:{n:'Valse de la maison',b:360,m:3,f:'AABBeABeA',p:{A:['A4:1 C5:1 E5:1 D5:2 C5:1 B4:1 D5:1 G5:1 E5:3 F5:1 E5:1 D5:1 C5:2 B4:1 A4:1 B4:1 G#4:1 A4:3','Am Dm G C Dm Am E Am'],B:['G5:1 E5:1 C5:1 F5:2 A5:1 G5:1 F5:1 D5:1 E5:3 A5:1 F5:1 D5:1 G5:2 E5:1 F5:1 D5:1 B4:1 C5:3','C F G C Dm C G C'],e:['E5:2 D5:1 C5:1 B4:1 G#4:1','E E']}},
  boogie:{n:'Boogie des agents',b:330,m:4,w:[0,4,7,9],f:'ABCDBCABCZ',p:{A:['C5:1 E5:.5 G5:.5 A5:1 G5:1 F5:.5 E5:.5 D5:.5 C5:.5 A4:2 C5:1 E5:.5 G5:.5 A5:1 G5:1 E5:.5 D5:.5 C5:3','C F C C'],B:['F5:1 A5:.5 F5:.5 D5:1 C5:1 A4:.5 C5:.5 D5:.5 F5:.5 D5:2 E5:.5 G5:.5 E5:.5 D5:.5 C5:2 G4:.5 A4:.5 C5:3','F F C C'],
   C:['D5:.5 D5:.5 B4:1 G4:1 B4:1 C5:.5 C5:.5 A4:1 F4:1 A4:1 G4:.5 A4:.5 C5:.5 E5:.5 D5:.5 C5:.5 A4:1 G4:2 B4:1 D5:1','G F C G'],D:['C5:.5 E5:.5 G5:.5 E5:.5 A5:.5 G5:.5 E5:.5 C5:.5 F5:.5 A5:.5 F5:.5 D5:.5 C5:.5 A4:.5 F4:1 G4:.5 C5:.5 E5:.5 G5:.5 A5:.5 G5:.5 E5:.5 D5:.5 C5:3 R:1','C F C C'],Z:['C5:1 G4:.5 A4:.5 B4:1 C5:1','C']}}};
+// Carnet de Maestro. Chaque caractère vaut une croche. C = do 4, c = do 5,
+// « - » prolonge la note, « . » marque un silence. La basse suit l'accord de chaque mesure.
+const scores=[
+ ['luciole','Les lucioles du jardin','Nocturnes',76,'harpe','ABACBZ',
+  'Am:A--Ec-B- F:A-G-F--- C:E-G-c--G G:B---AGD-',
+  'F:F-A-ce-- Em:d-B-G--- Dm:F--Ad-c- E:B---E---',
+  'C:e-d-c-G- G:d--BG--- Am:c-BAE-A- F:G-F-E-C-','Am:A-------'],
+ ['averse','Averse sur la verrière','Nocturnes',84,'pluie','AABCBZ',
+  'Dm:DAFAe-d- Bb:d-A-F--- F:CFACc-A- C:G--EF-G-',
+  'Gm:GDGBd-c- Dm:A-F-D--- Bb:FAdff-d- A:e--A.E--',
+  'F:A-c-f-e- C:d-c-G--- Gm:GAdcA-G- A:E--A----','Dm:D-------'],
+ ['veille','La dernière veille','Nocturnes',68,'lent','ABACAZ',
+  'Em:E---B--A C:G---E--- Am:C-E-A--G B:F---B---',
+  'C:G--Bc--e G:d---B--- D:A--GA-d- Em:B---G-E-',
+  'Am:A--Bc-e- Em:G--Bc-B- C:E-G-c--- B:B---.B--','Em:E-------'],
+ ['quai','Quai des brumes','Nocturnes',82,'harpe','ABCABZ',
+  'F:A---G-F- Am:E--AC--- Bb:D-F-A--G C:G---.C--',
+  'Dm:F--Ad--c Gm:A-G-D--- C:E-G-c-d- F:c-------',
+  'Bb:F--Afd-- F:c--AG-F- Gm:D-G-A-G- C:E---G---','F:F-------'],
+ ['orbite','Petite orbite','Nocturnes',90,'pluie','ABCBACZ',
+  'C:CEGcG-E- Em:BEGBG-E- Am:ACEAc-E- F:ACFAG-F-',
+  'Dm:DAFdA-F- G:DGABd-B- C:c--Ge--d Am:c---A---',
+  'F:f-ecA-c- C:e-dcG--- Dm:d-cAF--A G:B--AG---','C:c-------'],
+ ['bougie','La bougie bleue','Nocturnes',72,'lent','ABACBZ',
+  'Am:.EA-c--- G:.DG-B--- F:.CF-A--G E:E-------',
+  'Dm:.FA-d--c Am:A--EG-A- B:B--AF--- E:E---.EG-',
+  'F:A-GAc--- G:B-ABd--- Am:c-Bce--d E:B---E---','Am:A-------'],
+
+ ['toits','La valse des toits','Valses',118,'valse','AABACBCZ',
+  'C:EGc-e- G:d-B-G- Am:Ace-d- Em:B-----',
+  'F:c-A-F- C:G-E-C- Dm:DFA-c- G:B--AG-',
+  'Am:e--dc- Em:B--AG- F:A-c-fa G:g-feD-','C:c-----'],
+ ['lilas','Le bal des lilas','Valses',96,'valse','ABABCZ',
+  'F:F--AC- Dm:D-FAc- Gm:A-G-D- C:E-----',
+  'Bb:D--FA- F:c-A-F- C:G-E-C- F:F---.A',
+  'Dm:d--cA- Am:e--cA- Bb:F-Adf- C:e-d-G-','F:F-----'],
+ ['patins','Patins sur le canal','Valses',142,'tour','ABACABZ',
+  'Am:AEAcBA Dm:FDAFGA G:BGdBAG C:EGc-G-',
+  'F:AFcAFA Am:EcBAEG Dm:FAd-A- E:B---.B',
+  'C:c--de- G:d--BG- F:AFcAcA E:B-E-B-','Am:A-----'],
+ ['portrait','Portrait de famille','Valses',104,'valse','AABBCAZ',
+  'Dm:A-D-FA Gm:G--FD- A:E--AG- Dm:F---D-',
+  'F:c--AG- C:E-G-c- Bb:d-c-A- A:E-----',
+  'Gm:G-A-d- Dm:F-A-d- A:e-d-A- A:E---.E','Dm:D-----'],
+ ['pendule','La pendule du couloir','Valses',128,'tour','ABCABAZ',
+  'C:G.E.G. C:c.G.E. Dm:A.F.A. G:B---G-',
+  'Am:c-A-E- F:A-F-C- Dm:DFA-c- G:d-B-G-',
+  'Em:BeGBeg Am:ecAEAc F:AcFAcA G:B--AG-','C:c-----'],
+ ['dimanche','Dimanche en terrasse','Valses',110,'valse','ABACBCZ',
+  'C:C-E-G- Am:A--Gc- F:A--GF- G:G---.D',
+  'Em:G-B-e- Am:e-d-c- F:c-A-F- C:E-----',
+  'Dm:F-AGF- Em:G-BAG- F:A-c-d- G:B---G-','C:c-----'],
+
+ ['cafe','Café serré','Swing et ragtime',126,'swing','AABACBZ',
+  'C:.EG.A-GE F:.FA.c-AF C:EG.cA-GE G:D-G-.BG-',
+  'F:A.c.A-F. C:G.A.G-E. Dm:F-A.c-AF G:G---.GAB',
+  'Am:c.e.c-A. Dm:d.f.d-A. G:Bd.BG-DE G:G-A-B-d-','C:c--G.c--'],
+ ['hibou','Le hibou de minuit','Swing et ragtime',104,'swing','ABACABZ',
+  'Am:.A.c.e-c Am:A-E..EGA Dm:.A.d.f-d Am:c-A.E---',
+  'F:F-A.c-A. E:B-G.E--B Am:c.B.A.G. E:E---.E--',
+  'Dm:dA.FA-d. Am:cA.EA-c. F:FA.cA-GF E:E-B-.G--','Am:A-------'],
+ ['wagon','Wagon numéro sept','Swing et ragtime',152,'marche','ABCABCAZ',
+  'C:CEG.EGc. C:G.E.C-E- F:FAC.AFc. G:B-A-G---',
+  'Am:EAce.cA. Em:EGBd.BG. Dm:DFAc.AFD G:G--AB-G-',
+  'F:c.A.F.A. C:c.G.E.G. Dm:dAF.DFA. G:BdG.BdG.','C:c-G-C---'],
+ ['plume','Une plume au chapeau','Swing et ragtime',116,'swing','ABCBABZ',
+  'F:A.c.G.F. Bb:D-F.A.F. F:.A.G.F.C C:E-G-c---',
+  'Dm:d.c.A-F. Am:c.A.E-C. Gm:D.G.A-GD C:E--G.c--',
+  'Bb:F..Ad-AF F:C..Ac-AF Gm:D.G.D.G. C:G-E-C---','F:F---.F--'],
+ ['bus','Le bus de huit heures','Swing et ragtime',138,'marche','ABACBCZ',
+  'C:G.G.EG.c Am:A.A.EA.c Dm:F.F.DF.A G:G-A-B---',
+  'F:c-A.FA.c C:e-c.Gc.e G:d-B.GABd C:c---.G--',
+  'Am:Ace.c.A. Em:GBd.B.G. Dm:FAd.A.F. G:D-G-.B--','C:c---C---'],
+ ['studio','Impro au sous-sol','Swing et ragtime',94,'swing','AABCABZ',
+  'Am:E..GA-c. Dm:d.A.F--D Am:E..GA-c. E:B---.E--',
+  'Dm:F.Ad.AFd Am:e.c.A-G. F:F.A.c-A. E:B--AG-E-',
+  'C:G-eg.e.c G:d.B.G-AB Am:c.e.c-A. E:E.B.E---','Am:A---.A--'],
+
+ ['envol','Envol de papier','Aventures',124,'course','ABACABZ',
+  'C:CEGce-G- G:DBGBd-B- Am:EAceg-ec F:f-e-c-A-',
+  'Dm:DFAde-f- Am:e-c-A--- F:Acfag-fe G:d--BG---',
+  'Am:A-Bce-c- Em:G-ABd-B- F:F-GAc-A- G:GABdG---','C:c-------'],
+ ['phare','La ronde du phare','Aventures',102,'marine','AABCBACZ',
+  'Dm:DFA-AF C:EGc-cG Bb:DFA-dc A:A--E--',
+  'F:FGA-cA C:GAc-ec Gm:dAG-FD Dm:F--D--',
+  'Gm:GAd-dA Dm:FAd-dA A:EAB-eB A:A--.EA','Dm:D-----'],
+ ['renard','Le renard pressé','Aventures',148,'course','ABCABCZ',
+  'Am:A.EAc.EA G:B.GBd.GB F:c.AcF.AC E:E-BAE---',
+  'Dm:F.Ad.fed Am:c.AE.ABc F:A.GFc.A. E:B-E-B---',
+  'C:CEGcEGce G:DGBdGBdg Am:e-dcA-Bc E:B-G-E---','Am:A-E-A---'],
+ ['marins','Cartes et boussole','Aventures',112,'marine','ABACBAZ',
+  'C:G--EGc F:A--FAC C:G--cGE G:D--.DG',
+  'Am:AcB-AE Dm:FAG-FD G:GBd-cB C:c--G--',
+  'F:FAc-fc C:EGc-ec Dm:DFA-dA G:B--G--','C:C-----'],
+ ['terrasse','Feux sur la ville','Aventures',132,'course','AABCABZ',
+  'Em:EBGBedBG C:EGcGecGE Am:EAceAcBA B:B---.B--',
+  'C:c--Gec-G D:d--Aed-A Em:e-d-B-G- Em:E---G-B-',
+  'Am:A-Bce-g- Em:e-dBG-E- C:CEGce-c- B:B--AB---','Em:E-------'],
+ ['retour','Retour à la maison','Aventures',100,'marine','ABCBACZ',
+  'F:F--ACF C:G--GEG Dm:A--dAF Bb:D--F--',
+  'Gm:GAD-GA Dm:FAD-FA C:EGc-dc F:A--F--',
+  'Bb:DFA-dA F:CFa-fc Gm:dAG-FD C:E--G--','F:F-----']
+];
+
+// Main gauche par croche. Les chiffres indiquent les demi-tons, t la tierce de l'accord.
+const bassPatterns={
+ harpe:[0,7,12,'t',7,12,7,null], pluie:[0,null,7,12,null,7,12,7],
+ lent:[0,null,null,7,'t',null,7,null], valse:[0,null,'t',null,7,null],
+ tour:[0,7,'t',7,12,7], swing:[0,null,7,'t',12,null,7,null],
+ marche:[0,null,'t',7,12,null,7,'t'], course:[0,7,12,7,'t',7,12,7],
+ marine:[0,null,7,12,null,7]
+};
+function scoreSection(bars,beats){
+  const notes=[],chords=[];
+  for(const bar of bars.split(' ')){
+    const [chord,phrase]=bar.split(':');
+    if(phrase.length!==beats*2)throw Error('Mesure incomplète · '+bar);
+    chords.push(chord);
+    for(const [token] of phrase.matchAll(/[A-Ga-g.]-*/g)){
+      const c=token[0],letter=c.toUpperCase();
+      const alteration=({Bb:{B:'b'},Gm:{B:'b'},B:{F:'#'},E:{G:'#'},A:{C:'#'},D:{F:'#'}})[chord]?.[letter]||'';
+      const name=c==='.'?'R':letter+alteration+(c<'a'?4:5);
+      notes.push(name+':'+token.length/2)
+    }
+  }
+  return [notes.join(' '),chords.join(' ')]
+}
+for(const [key,n,genre,bpm,style,f,...sections] of scores){
+  const bass=bassPatterns[style],m=bass.length/2;
+  const p=Object.fromEntries(sections.map((bars,i)=>['ABCZ'[i],scoreSection(bars,m)]));
+  TUNES[key]={n,genre,b:60000/bpm,m,f,p,bass,swing:style==='swing'}
+}
+
 const tuneKeys=()=>Object.keys(TUNES).filter(k=>!TUNES[k].noel||NOEL);
 function tuneEvents(T){const ev=[];let t=0;   // [instant, note, durée, volume, main gauche ?]
   const voice=(s,t0,vol,lh)=>{let u=t0;for(const tk of s.split(' ')){const [nt,d]=tk.split(':');if(nt!=='R')ev.push([u*T.b,nt,d*T.b,vol,lh]);u+=+d}return u};
   for(const s of T.f){const [mel,ch,two]=T.p[s],end=voice(mel,t,.1,false);if(two)voice(two,t,.06,true);
-    if(ch)ch.split(' ').forEach((bar,i)=>{if(bar==='R')return;const cs=bar.split('/'),pat=T.w||(T.m===3?[0,'t',7]:T.m===6?[0,7,12]:[0,7,12,7]),st=T.m===8?2:1;
-      pat.forEach((o,j)=>{const c=cs[j*cs.length/pat.length|0],mn=c.endsWith('m'),r=midi((mn?c.slice(0,-1):c)+'3'),root=r>54?r-12:r;ev.push([(t+i*T.m+j*st)*T.b,root+(o==='t'?mn?3:4:o),st*T.b*1.4,j?.035:.055,true])})});
+    if(ch)ch.split(' ').forEach((bar,i)=>{if(bar==='R')return;const cs=bar.split('/'),pat=T.bass||T.w||(T.m===3?[0,'t',7]:T.m===6?[0,7,12]:[0,7,12,7]),st=T.bass ? 0.5 : T.m===8?2:1;
+      pat.forEach((o,j)=>{if(o===null)return;const c=cs[j*cs.length/pat.length|0],mn=c.endsWith('m'),r=midi((mn?c.slice(0,-1):c)+'3'),root=r>54?r-12:r;ev.push([(t+i*T.m+j*st)*T.b,root+(o==='t'?mn?3:4:o),st*T.b*1.4,j?.035:.055,true])})});
     t=end}
+  if(T.swing)for(const e of ev)if(Math.abs(e[0]/T.b%1-.5)<.001)e[0]+=T.b/6;
   return ev.sort((a,b)=>a[0]-b[0])}
 const tuneLen=T=>{const e=tuneEvents(T);return Math.max(...e.map(v=>v[0]+v[2]))};
-function startTune(n,k){const T=TUNES[k];n.cur=k;n.pl={t0:Date.now(),ev:tuneEvents(T),i:0,end:tuneLen(T)+600};n.say='♪ '+T.n}
-function pianistStep(n,now){if(PIANO_REQ){n.pl=null;startTune(n,PIANO_REQ);PIANO_REQ=null}else if(!n.pl&&now>(n.next||0)){const ks=tuneKeys().filter(k=>k!==n.cur&&k!=='hb');startTune(n,ks[Math.random()*ks.length|0])}   // jamais deux fois de suite ; l'anniversaire est réservé à la fête
+// Tirage sans remise, y compris au changement de cycle.
+let repertoire=[];
+function nextTune(current){
+  if(!repertoire.length)repertoire=tuneKeys().filter(k=>k!=='hb');
+  const choices=repertoire.filter(k=>k!==current);
+  const k=choices[Math.floor(Math.random()*choices.length)]||repertoire[0];
+  repertoire.splice(repertoire.indexOf(k),1);
+  return k
+}
+function playChoice(k){
+  if(!SOUND)toggleSound();
+  if(!BUILT.has('music')){BUILT.add('music');layout();rebuild()}
+  PIANO_REQ=k;
+  repertoire=repertoire.filter(id=>id!==k);
+  renderBar();toastC('♪ '+TUNES[k].n)
+}
+const pianoDialog=document.getElementById('pianoDialog'),songChoice=document.getElementById('songChoice');
+function openPiano(){
+  const groups=new Map();
+  for(const k of tuneKeys()){
+    const song=TUNES[k],genre=song.genre||'Classiques et favoris';
+    if(!groups.has(genre))groups.set(genre,[]);
+    const seconds=Math.round(tuneLen(song)/1000);
+    groups.get(genre).push('<option value="'+k+'">'+esc(song.n)+' · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+'</option>')
+  }
+  songChoice.innerHTML=[...groups].map(([label,rows])=>'<optgroup label="'+label+'">'+rows.join('')+'</optgroup>').join('');
+  songChoice.value=PIANO_REQ||NPC.pia.cur||scores[0][0];
+  pianoDialog.showModal();songChoice.focus()
+}
+pianoDialog.addEventListener('submit',e=>{
+  if(e.submitter?.value==='play')playChoice(songChoice.value);
+  if(e.submitter?.value==='random')playChoice(nextTune(PIANO_REQ||NPC.pia.cur))
+});
+
+function startTune(n,k){const T=TUNES[k],ev=tuneEvents(T);n.cur=k;n.pl={t0:Date.now(),ev,i:0,end:Math.max(...ev.map(v=>v[0]+v[2]))+600};n.say='♪ '+T.n}
+function pianistStep(n,now){if(PIANO_REQ){n.pl=null;startTune(n,PIANO_REQ);PIANO_REQ=null}else if(!n.pl&&now>(n.next||0)){startTune(n,nextTune(n.cur))}   // jamais deux fois de suite ; l'anniversaire est réservé à la fête
   if(n.pl){let el=now-n.pl.t0;const nx=n.pl.ev[n.pl.i];if(nx&&el-nx[0]>1500){n.pl.t0=now-nx[0];el=nx[0]}while(n.pl.i<n.pl.ev.length&&n.pl.ev[n.pl.i][0]<=el){const [,nt,d,v,lh]=n.pl.ev[n.pl.i++];pressKey(nt,d,v,lh)}if(n.pl.i>=n.pl.ev.length&&el>n.pl.end){n.pl=null;n.next=now+15000+Math.random()*30000;n.say='Un petit entracte…'}}}
-addEventListener('keydown',e=>{if(!AN.some(a=>a.id==='music')||mouse[0]<0||/INPUT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;const i='asdfghjkl'.indexOf(e.key);if(i>=0){if(!SOUND)toggleSound();pressKey(WN[i],500,.2)}});
+addEventListener('keydown',e=>{if(!AN.some(a=>a.id==='music')||mouse[0]<0||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;const i='asdfghjkl'.indexOf(e.key);if(i>=0){if(!SOUND)toggleSound();pressKey(WN[i],500,.2)}});
 function toggleSound(){SOUND=!SOUND;if(SOUND)audio();toastC(SOUND?'🔊 Son activé (clavier A S D F G H J K L = piano)':'🔇 Son coupé')}
 // -- PNJ : Claude-mem (archiviste de la cave) et Maestro (pianiste du salon de musique)
 const NPC={mem:{id:'npc:mem',npc:true,boss:false,tool:'claude',status:'idle',name:'Claude-mem',sp:'axolotl',x:200,tx:200,wait:0,flip:false,say:''},
  pia:{id:'npc:pia',npc:true,boss:false,tool:'codex',status:'idle',name:'Maestro',sp:'penguin',x:0,flip:false,say:''}};
 function npcPush(list){const now=Date.now();
-  if(hasB){const n=NPC.mem,F=FY.B;if(Math.abs(n.tx-n.x)<1){if(!n.wait)n.wait=now+5000+Math.random()*9000;if(now>n.wait){n.wait=0;n.tx=[70,100,142,200,260,330,380,420][Math.random()*8|0]}}else{n.x+=Math.sign(n.tx-n.x)*.4;n.flip=n.tx<n.x}
+  if(hasB){const n=NPC.mem,F=FY.B;if(Math.abs(n.tx-n.x)<1){if(!n.wait)n.wait=now+5000+Math.random()*9000;if(now>n.wait){n.wait=0;n.tx=[70,100,142,200,260,330,380,420][Math.random()*8|0]}}else{n.x+=Math.sign(n.tx-n.x)*Math.min(.4*dtFrames,Math.abs(n.tx-n.x));n.flip=n.tx<n.x}
     const mov=Math.abs(n.tx-n.x)>=1,act=mov?null:n.x>300?{t:'arch',x:n.x,floor:'B'}:n.x>90&&n.x<155?{t:'wine',x:n.x,floor:'B'}:null,ms=[MEMSTAT.obs!==undefined?`${MEMSTAT.obs} souvenirs en mémoire 🧠`:'Je mémorise cette session…',MEMSTAT.sessions!==undefined?`${MEMSTAT.sessions} sessions mémorisées`:"Rien n'est perdu ici",'Clique sur moi ou sur les archives !',`J'archive ${OVER} sessions endormies`,'Un petit vin de 2025 ?'];
     n.say=ms[(tick/900|0)%ms.length];P[n.id]={flip:n.flip};list.push({a:n,m:{x:n.x,y:F,moving:mov,seated:false,bed:false,act,S:{x:n.x},s:{zone:'NPC',i:0}}})}
   const mu=AN.find(a=>a.id==='music');if(mu){const n=NPC.pia;n.x=mu.x0+55;pianistStep(n,now);P[n.id]={flip:false};list.push({a:n,m:{x:n.x,y:FY.L,moving:false,seated:false,bed:false,act:{t:'piano',x:n.x,floor:'L'},S:{x:n.x},s:{zone:'NPC',i:1}}})}}
@@ -1837,13 +2158,72 @@ function npcPush(list){const now=Date.now();
 // Deux vraies occasions : une délégation toute fraîche (agent né il y a < 40 s) ou une mission qui vient de se terminer (ENDED, rempli par load). Les agents « loose » sont seulement rangés sous ce patron : jamais convoqués.
 const MEETD={},MTK={},ENDED=[],STC={working:'#2f8a4a',idle:'#d99a2b',done:'#3a7bd5',sleep:'#9aa0ad'},STN={working:'au travail',idle:'en pause',done:'terminé',sleep:'endormi'};
 const stepOf=a=>{const m=/^(\d+)\/(\d+)/.exec(a.step||'');return m?[+m[1],+m[2]]:[0,0]};
-const teams=()=>{const l=data.agents.filter(a=>!firedSet.has(a.id)),o={working:0,idle:1,done:2};return l.filter(b=>b.boss).map(b=>({b,kids:l.filter(k=>k.parent===b.id&&!k.loose&&!k.plan&&k.status!=='sleep').sort((p,q)=>o[p.status]-o[q.status]||q.t-p.t),others:l.filter(k=>k.parent===b.id&&k.loose&&!k.plan&&k.status==='working')})).filter(t=>t.kids.length||t.b.status==='working')};
-const teamNow=()=>{const l=teams().filter(t=>t.kids.length||t.b.step);return l[(tick/480|0)%l.length]};   // le tableau alterne entre les équipes actives
-function planMeetings(all){const now=Date.now(),ms=LSPOTS.filter(q=>q.t==='meet');if(ms.length<2)return;
-  for(const p of all){if(!p.boss||p.ph||!SL[p.id]||pend.has(p.id)||(MEETD[p.id]||0)>now)continue;const mine=all.filter(c=>c.parent===p.id&&!c.loose&&!pend.has(c.id)&&SL[c.id]),fresh=mine.filter(c=>c.status==='working'&&now-c.born<40000),end=!fresh.length,kids=(end?mine.filter(c=>ENDED.some(e=>e.id===c.id&&now-e.t<30000)):fresh).slice(0,3);if(!kids.length||p.status==='sleep')continue;
-    const free=ms.filter(q=>!Object.values(LS).some(o=>o.sp===q));if(free.length<kids.length+1)continue;
-    MEETD[p.id]=now+240000;MTK[p.id]={end,l:kids.map(k=>k.task||'(mission sans titre)')};[p,...kids].forEach((a,i)=>{LS[a.id]={sp:free[i],until:0,end:0,total:0,dur:20000,meet:true}})}}
-const meetLine=a=>{const m=MTK[a.boss?a.id:a.parent];if(!m)return'…';const q=m.l[(tick/200|0)%m.l.length];return a.boss?(m.end?(a.step?'📋 Étape '+a.step:'📋 Bilan : '+q):'📋 '+q):m.end?'✅ Terminé : '+a.task:'👂 '+a.task};
+let teamSource,teamList,meeting=null;
+const meetingQueue=[],delegated=new Map();
+const teams=()=>{
+  if(teamSource===data)return teamList;
+  teamSource=data;
+  const l=data.agents.filter(a=>!firedSet.has(a.id)),o={working:0,idle:1,done:2};return teamList=l.filter(b=>b.boss).map(b=>({b,kids:l.filter(k=>k.parent===b.id&&!k.loose&&!k.plan&&k.status!=='sleep').sort((p,q)=>o[p.status]-o[q.status]||q.t-p.t),others:l.filter(k=>k.parent===b.id&&k.loose&&!k.plan&&k.status==='working')})).filter(t=>t.kids.length||t.b.status==='working')};
+
+function teamNow(){
+  const l=teams();
+  if(meeting){
+    const t=l.find(t=>t.b.id===meeting.b);
+    if(t)return {...t,phase:meeting.phase,kids:t.kids.filter(a=>meeting.ids.includes(a.id)||meetingQueue.some(q=>q.b===meeting.b&&q.id===a.id))};
+  }
+  return l[(tick/480|0)%l.length]
+}
+// File chronologique : un bilan n'écrase jamais une délégation.
+function collectMeetings(all,now){
+  const ids=new Map(all.map(a=>[a.id,a]));
+  for(const id of delegated.keys())if(!ids.has(id))delegated.delete(id);
+  const valid=a=>a&&!a.ph&&!a.plan&&!a.loose&&ids.get(a.parent)?.boss;
+  for(let i=meetingQueue.length-1;i>=0;i--){
+    const q=meetingQueue[i],a=ids.get(q.id);
+    if(!valid(a)||a.parent!==q.b||a.status==='sleep')meetingQueue.splice(i,1)
+  }
+  for(const a of all)if(valid(a)&&a.status==='working'&&now-a.born<40000&&delegated.get(a.id)!==a.born){
+    delegated.set(a.id,a.born);meetingQueue.push({b:a.parent,id:a.id,end:false})
+  }
+  for(const e of ENDED.splice(0)){
+    const a=ids.get(e.id);if(valid(a))meetingQueue.push({b:a.parent,id:a.id,end:true})
+  }
+}
+function planMeetings(all){
+  const now=Date.now(),available=a=>a&&!a.ph&&!a.ask&&!pend.has(a.id)&&SL[a.id]?.i>=0&&a.status!=='sleep';
+  if(meeting){
+    const m=meeting;
+    if(m.phase==='Retour'){
+      if(now<m.limit&&m.ids.some(id=>P[id]?.returning))return;
+      for(const id of m.ids)if(P[id])P[id].returning=false;
+      meeting=null
+    }else{
+      for(const id of m.ids)if(!available(population.get(id))&&LS[id]?.meet)delete LS[id];
+      m.ids=m.ids.filter(id=>LS[id]?.meet);
+      const ready=m.ids.every(id=>LS[id].arrived);
+      if(!m.ids.includes(m.b)||m.ids.length<2||now>=m.limit&&!ready||m.until&&now>=m.until){
+        for(const id of m.ids){delete LS[id];if(P[id])P[id].returning=true}
+        delete MTK[m.b];m.phase='Retour';m.limit=now+180000;return
+      }
+      if(ready&&!m.until){m.phase='Réunion';m.until=now+20000}
+      return
+    }
+  }
+  if(!meetingQueue.length||GR&&GR.until>now)return;
+  const ms=LSPOTS.filter(q=>q.t==='meet');if(ms.length<2)return;
+  const ok=q=>available(population.get(q.id))&&available(population.get(q.b));
+  const first=meetingQueue.find(q=>ok(q)&&!(MEETD[q.b]>now));if(!first)return;
+  const {b,end}=first,ids=[b];
+  for(let i=0;i<meetingQueue.length&&ids.length<ms.length;){
+    const q=meetingQueue[i];
+    if(q.b===b&&q.end===end&&ok(q)&&!ids.includes(q.id)){ids.push(q.id);meetingQueue.splice(i,1)}else i++
+  }
+  MEETD[b]=now+(meetingQueue.some(q=>q.b===b&&q.end===end)?0:240000);
+  MTK[b]={end,l:ids.slice(1).map(id=>population.get(id).task||'(mission sans titre)')};
+  meeting={b,ids,phase:'En route',limit:now+180000,until:0};
+  ids.forEach((id,i)=>{LS[id]={sp:ms[i],meet:true}})
+}
+const meetLine=a=>{const m=MTK[a.boss?a.id:a.parent];if(!m||meeting?.phase==='En route')return'En route…';const q=m.l[(tick/200|0)%m.l.length];return a.boss?(m.end?(a.step?'📋 Étape '+a.step:'📋 Bilan : '+q):'📋 '+q):m.end?'✅ Terminé : '+a.task:'👂 '+a.task};
 // -- programmes en pixel art pour la télé et le cinéma (dessinés à la volée, à l'échelle de l'écran)
 const DIG=['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001001001001','111101111101111','111101111001111'];
 const digits=(g,x,y,n,c,sc=1)=>{[...String(n)].forEach((d,i)=>{for(let j=0;j<15;j++)if(DIG[+d][j]==='1')Rg(g,x+i*4*sc+(j%3)*sc,y+(j/3|0)*sc,sc,sc,c)})};
@@ -1865,19 +2245,19 @@ function arcade(g,x,y,q,t,hit,on){if(!on)t=t/3|0;Rg(g,x,y,22,16,hit?(t>>3&1?'#e0
 
 // ---- Mémoire (claude-mem) dans la cave, tableau de bord (date, heure, état), calendrier mural ----
 let MEMSTAT={},memTab='recent',memSeq=0;const memp=document.getElementById('memp'),dash=document.getElementById('dash');let DASH=innerWidth>700;
-async function memApi(kind,q){try{return await (await api('/api/mem',{kind,q})).json()}catch{return{error:'Claude-mem injoignable'}}}
+async function memApi(kind,q){if(privateView)return{error:'Détails masqués'};try{return await (await api('/api/mem',{kind,q})).json()}catch{return{error:'Claude-mem injoignable'}}}
 async function memStat(){const j=await memApi('stats');if(j&&j.obs!==undefined)MEMSTAT=j}
 const dt=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 async function memOpen(tab,q){memTab=tab;const seq=++memSeq;memp.hidden=false;const st=MEMSTAT.obs!==undefined?`${MEMSTAT.obs} observations · ${MEMSTAT.sessions} sessions · ${MEMSTAT.summaries} résumés`:'mémoire…';
   memp.innerHTML=`<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><b>🧠 Claude-mem</b><i style="color:#8f8aa6;font-size:11px;flex:1">${st}</i><button data-m=x>✕</button></div>
-  <div style="display:flex;gap:4px;margin-bottom:6px"><button data-m=recent class="${tab==='recent'?'on':''}">Récentes</button><button data-m=summaries class="${tab==='summaries'?'on':''}">Résumés</button><input id=memq placeholder="Chercher dans la mémoire…" value="${esc(q||'')}" style="flex:1;min-width:0;background:#14131a;color:#e8e6ef;border:1px solid #3a374a;border-radius:4px;padding:3px 6px"><button data-m=search class="${tab==='search'?'on':''}">🔎</button></div><div id=memr><i>Chargement…</i></div>`;
+  <div style="display:flex;gap:4px;margin-bottom:6px"><button data-m=recent class="${tab==='recent'?'on':''}">Récentes</button><button data-m=summaries class="${tab==='summaries'?'on':''}">Résumés</button><input id=memq aria-label="Chercher dans la mémoire" placeholder="Chercher dans la mémoire…" value="${esc(q||'')}" style="flex:1;min-width:0;background:#14131a;color:#e8e6ef;border:1px solid #3a374a;border-radius:4px;padding:3px 6px"><button data-m=search class="${tab==='search'?'on':''}">🔎</button></div><div id=memr><i>Chargement…</i></div>`;
   const j=await memApi(tab,q),r=document.getElementById('memr');if(!r||seq!==memSeq)return;
   if(j.error)r.innerHTML='<i>'+esc(j.error)+'</i>';else if(tab==='search')r.innerHTML=j.text?`<pre style="white-space:pre-wrap;margin:0;font:11px/1.4 system-ui">${esc(j.text)}</pre>`:'<i>Tape un mot et valide.</i>';
   else r.innerHTML=(j.items||[]).map(o=>`<div class=m><b>${esc(o.title||o.type)}</b> <i>${esc(o.project)} · ${dt(o.t)}</i><br>${esc(o.text||o.sub||'')}</div>`).join('')||'<i>Rien pour l’instant</i>'}
 memp.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;if(m==='x'){memp.hidden=true;return}memOpen(m,m==='search'?document.getElementById('memq').value:'')};
 memp.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='memq')memOpen('search',e.target.value)});
 setInterval(memStat,60000);setTimeout(memStat,800);
-function npcClick(id){if(id==='npc:mem'){NPC.mem.wait=Date.now()+10000;memOpen('search','')}else toastC('Maestro : clique sur le juke-box pour choisir, sur le piano pour jouer (A S D F…)')}
+function npcClick(id){if(id==='npc:mem'){NPC.mem.wait=Date.now()+10000;memOpen('search','')}else openPiano()}
 function caveClick(o){const n=NPC.mem;n.tx=Math.max(64,Math.min(430,o.x));n.wait=Date.now()+10000;memOpen(o.tab)}
 const DAYS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const isoWeek=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);return Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)};
@@ -1891,11 +2271,43 @@ function drawBoards(g,dOff){const d=new Date(),dd=d.getDate(),cx=336,cy=-100+dOf
 
 let GR=null,EV=null,FLASH=0,evNext=Date.now()+90000+Math.random()*120000,nextLn=0,CHAT=null,nextChat=600,blackSp,flashSp;const FUN={},PETS=[{t:'cat',x:200,fl:'L',tx:200,st:'sit',until:0,dir:1,c:'#e0a060'},{t:'dog',x:330,fl:'G',tx:330,st:'sit',until:0,dir:1,c:'#9a6a3a'}];
 const PHR=['Tu as vu mon dernier commit ?','Un café ?',"J'ai fini ma tâche !",'Cette borne est truquée…','Encore un bug, pfff','On se fait un film ?','Le patron regarde…',"J'ai eu 3 erreurs d'outil",'Belle soirée, non ?','Tu dors déjà ?','Qui a pris mon siège ?',"Ça compile chez moi !"];
-const DEC={plant:(g,x,F,t)=>{Rg(g,x-5,F-8,10,8,'#b9683e');Rg(g,x-6,F-9,12,2,'#d58a58');for(let i=0;i<5;i++)Rg(g,x-7+i*3+Math.sin(t/30+i)*1,F-18-(i%2)*4,3,10,i%2?'#4a9a45':'#6dbb5a')},
- picture:(g,x,F)=>{Rg(g,x-11,F-84,22,18,'#7a5636');Rg(g,x-9,F-82,18,14,'#8fb5d9');Rg(g,x-9,F-74,18,6,'#4a9a45');Rg(g,x+2,F-80,4,4,'#f2c744')},
- rug:(g,x,F)=>{Rg(g,x-22,F-2,44,2,'#a8452f');Rg(g,x-22,F-2,44,1,'#e0b060')},
- lamp:(g,x,F)=>{Rg(g,x-1,F-36,2,36,'#6b4a2e');Rg(g,x-6,F-44,12,9,'#f0c070');Rg(g,x-4,F-2,8,2,'#6b4a2e');if(PH!=='day')Rg(g,x-14,F-52,28,24,'#ffd78c',.14)},
- balloon:(g,x,F,t)=>{for(const [dx,c] of [[-5,'#e0568a'],[0,'#5b8def'],[5,'#f2c744']]){const b=Math.sin(t/40+dx)*2;Rg(g,x+dx-3,F-54+b,6,8,c);Rg(g,x+dx,F-46+b,1,40-b,'#fff8')}}};
+function landscape(g,x,F,c,sea){
+ Rg(g,x-13,F-84,26,19,'#6b4a2e');Rg(g,x-11,F-82,22,15,'#f1cc98')
+ Rg(g,x+3,F-80,4,4,'#fff7cd')
+ for(let i=0;i<22;i++){
+   const h=sea?4+Math.round(Math.sin(i)):11-Math.abs(7-i%14)
+   Rg(g,x-11+i,F-67-h,1,h,c);if(sea?i%6<3:h>8)Rg(g,x-11+i,F-67-h,1,1,'#fafafa')
+ }
+}
+const DEC={
+ mountain:(g,x,F,t,c)=>landscape(g,x,F,c,false),
+ sea:(g,x,F,t,c)=>landscape(g,x,F,c,true),
+ books(g,x,F,t,c){
+   for(const dx of [-11,9])Rg(g,x+dx,F-14,2,14,'#5e3b2b')
+   Rg(g,x-14,F-17,28,3,'#875738')
+   for(let i=0;i<4;i++)Rg(g,x-10+i*3,F-25+i%2,3,8-i%2,i%2?c:'#e0b060')
+   Rg(g,x+4,F-19,7,2,'#fff7dd')
+ },
+ clock(g,x,F,t,c){
+   Rg(g,x-8,F-87,16,16,c);Rg(g,x-6,F-85,12,12,'#fff7dd')
+   const d=new Date()
+   for(const [a,n] of [[d.getMinutes()/60,5],[d.getHours()/12+d.getMinutes()/720,3]])
+     for(let i=0;i<=n;i++)Rg(g,x+i*Math.sin(6.283*a),F-79-i*Math.cos(6.283*a),1,1,'#382618')
+ },
+ flags(g,x,F,t,c){
+   Rg(g,x-14,F-89,28,1,'#5e3b2b')
+   for(let j=0;j<4;j++)for(let i=0;i<3;i++)Rg(g,x-13+j*7+i,F-88+2*i,5-i*2,2,j%2?c:'#dfa851')
+ },
+ reading(g,x,F,t,c){
+   Rg(g,x-5,F-2,10,2,c);Rg(g,x-1,F-25,2,23,'#4d331e')
+   Rg(g,x,F-25,8,2,'#4d331e');Rg(g,x+4,F-26,8,6,c);Rg(g,x+5,F-20,6,2,'#ffecaf')
+   if(PH!=='day')Rg(g,x+2,F-18,12,16,'#ffe9ae',.2)
+ },
+ plant:(g,x,F,t,c='#b9683e')=>{Rg(g,x-5,F-8,10,8,c);Rg(g,x-6,F-9,12,2,'#d58a58');for(let i=0;i<5;i++)Rg(g,x-7+i*3+Math.sin(t/30+i)*1,F-18-(i%2)*4,3,10,i%2?'#4a9a45':'#6dbb5a')},
+ picture:(g,x,F,t,c='#7a5636')=>{Rg(g,x-11,F-84,22,18,c);Rg(g,x-9,F-82,18,14,'#8fb5d9');Rg(g,x-9,F-74,18,6,'#4a9a45');Rg(g,x+2,F-80,4,4,'#f2c744')},
+ rug:(g,x,F,t,c='#a8452f')=>{Rg(g,x-22,F-2,44,2,c);Rg(g,x-22,F-2,44,1,'#e0b060')},
+ lamp:(g,x,F,t,c='#6b4a2e')=>{Rg(g,x-1,F-36,2,36,c);Rg(g,x-6,F-44,12,9,'#f0c070');Rg(g,x-4,F-2,8,2,'#6b4a2e');if(PH!=='day')Rg(g,x-14,F-52,28,24,'#ffd78c',.14)},
+ balloon:(g,x,F,t,color='#e0568a')=>{for(const [dx,c] of [[-5,color],[0,'#5b8def'],[5,'#f2c744']]){const b=Math.sin(t/40+dx)*2;Rg(g,x+dx-3,F-54+b,6,8,c);Rg(g,x+dx,F-46+b,1,40-b,'#fff8')}}};
 function toastC(txt){toast={t:tick,txt,x:Math.max(10,stg.clientWidth/2-60),y:70}}
 function startGroup(){GR={until:Date.now()+11000,x:{},n:0,shot:false};toastC('🔔 Tout le monde au rez-de-chaussée !')}
 function startEvent(k){const now=Date.now();k=k||['anniv','panne','feu','confetti'][Math.random()*4|0];if(k==='feu'&&PH==='day')k='confetti';EV={k,until:now+(k==='panne'?10000:15000)};if(k==='anniv')PIANO_REQ='hb';toastC({anniv:'🎂 Joyeux anniversaire !',panne:'⚡ Panne de courant !',feu:"🎆 Feu d'artifice !",confetti:"🎉 C'est la fête !"}[k])}
@@ -1930,25 +2342,43 @@ function fishDraw(g,f,i,t){const [c,d,k]=FISH[i%FISH.length],w=(t/(6+i)|0)%2,X=M
     r(3,-1,1,1,'#111');r(0,0,1,1,d)}}
 function worldLive(list){const now=Date.now(),gu=gU,fx=gFx;
   if(GR&&!GR.shot&&now>GR.until-1800){GR.shot=true;FLASH=14;toastC('📸 Cheese !')}if(GR&&now>GR.until+500)GR=null;
-  if(now>evNext){startEvent();evNext=now+120000+Math.random()*240000}
+  if(!CALM&&now>evNext){startEvent();evNext=now+120000+Math.random()*240000}
   if(EV){if(now>EV.until){if(EV.k==='panne')toastC('💡 Courant rétabli');EV=null}else{const k=EV.k;
     if(k==='anniv'||k==='confetti')for(let i=0;i<(k==='anniv'?1:2);i++)if(tick%3===0)pt.push({k:'conf',x:k==='anniv'?90+Math.random()*350:-XO+Math.random()*WT,y:k==='anniv'?FY.L-100:FY.D-120,t:0,L:260,c:['#e0568a','#5b8def','#f2c744','#5fbf80','#fff'][Math.random()*5|0],s:Math.random()*6});
     if(k==='anniv'){for(const bx of [100,440])DEC.balloon(gu,bx,FY.L,tick);Rg(gu,205,FY.L-96,90,10,'#f2c744');for(let i=0;i<9;i++)Rg(gu,207+i*10,FY.L-98,2,4,['#e0568a','#5b8def'][i%2])}
     if(k==='feu'&&tick%32===0){const bx=30+Math.random()*(W-60),by=FY[ORD[ORD.length-1]]-120-Math.random()*30,c=['#ff5a7a','#5ee6ff','#f2c744','#9aff7a','#d08aff'][Math.random()*5|0];for(let i=0;i<34;i++){const a=i/34*6.283,sp=.6+Math.random()*.7;pt.push({k:'fw',x:bx,y:by,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-.3,t:0,L:70,c})}}}}
-  blackSp.visible=!!EV&&EV.k==='panne';if(blackSp.visible)blackSp.alpha=.6+.08*Math.sin(tick/5);
-  if(FLASH>0){FLASH--;flashSp.visible=true;flashSp.alpha=FLASH/14*.5}else flashSp.visible=false;
-  if(WX==='orage'&&tick>=nextLn){FLASH=11;nextLn=tick+300+Math.random()*700}
-  if(WX!=='clair'){const z=[{x:-XO,y:-TOP,w:WT,h:SKYH+(hasT?0:12)}];if(hasT)z.push({x:0,y:FY.T-118,w:W,h:130});
+  blackSp.visible=!!EV&&EV.k==='panne';if(blackSp.visible)blackSp.alpha=.6+(CALM?0:.08*Math.sin(tick/5));
+  if(!CALM&&FLASH>0){FLASH--;flashSp.visible=true;flashSp.alpha=FLASH/14*.5}else flashSp.visible=false;
+  if(!CALM&&WX==='orage'&&tick>=nextLn){FLASH=11;nextLn=tick+300+Math.random()*700}
+  if(!CALM&&WX!=='clair'){const z=[{x:-XO,y:-TOP,w:WT,h:SKYH+(hasT?0:12)}];if(hasT)z.push({x:0,y:FY.T-118,w:W,h:130});
     for(const q of z)for(let i=0,n=q.w*q.h/600|0;i<n;i++){if(WX==='neige'){const fy=(i*29+tick*(.25+i%3*.12))%q.h,s=1+(i%4===0);Rg(fx,q.x+(((i*53)%q.w+Math.sin(tick/60+i)*6)+q.w)%q.w,q.y+fy,s,s,'#fff',.85);continue}const dy=(i*29+tick*3.2)%q.h;Rg(fx,q.x+(i*53)%q.w+dy*.15,q.y+dy,1,4,'#9fc8ff',.55)}}
-  if(NOEL)for(let i=0;i<13;i++){const r=i/2|0,tw=((tick>>4)+i)%4;Rg(gu,440+Math.sin(i*2.4)*(2+r*1.7)-1,FY.L-50+i*3,2,2,['#f2c744','#ff5a7a','#5ee6ff','#fff'][tw])}   // guirlande du sapin
+  if(NOEL)for(let i=0;i<13;i++){const r=i/2|0,tw=CALM?i%4:((tick>>4)+i)%4;Rg(gu,440+Math.sin(i*2.4)*(2+r*1.7)-1,FY.L-50+i*3,2,2,['#f2c744','#ff5a7a','#5ee6ff','#fff'][tw])}   // guirlande du sapin
+  if(PH==='night'){
+    const occupied=new Set()
+    for(const {a,m} of list){
+      const fl=P[a.id]?.floor
+      if(!fl||m.moving||a.ph)continue
+      const r=decorRooms(fl).find(r=>m.x>=r.left&&m.x<r.left+r.width)
+      if(!r||occupied.has(r.room))continue
+      occupied.add(r.room)
+      Rg(gu,r.left+2,FY[fl]-103,r.width-4,101,'#ffe7a7',CALM?.085:.085+.01*Math.sin(tick/60))
+    }
+  }
   drawBoards(gu,FY.D-DY);
-  for(const d of DECOR)if(FY[d.fl]!==undefined)DEC[d.t](gu,d.x,FY[d.fl],tick);   // décoration posée par l'utilisateur
+  for(const d of DECOR){const x=resolveDecor(d);if(x===undefined)continue
+    DEC[d.t](gu,x,FY[d.fl],CALM?0:tick,d.c)
+    if(d===DECO.selected)Rg(gu,x-12,FY[d.fl]-4,24,4,'#ffe9b0',.85)}
+  if(DECO.on){const {hit,spot}=decorTarget()||{}
+    if(spot&&!hit){const x=resolveDecor(spot),F=FY[spot.fl]
+      DEC[spot.t](gu,x,F,0,spot.c);Rg(gu,x-14,F-90,28,90,'#b1ffe5',.25)}
+  }
   for(const p of PETS){const F=FY[p.fl];if(p.st==='walk'){const d=p.tx-p.x;if(Math.abs(d)<1){p.st=Math.random()<.5?'sit':'sleep';p.until=now+6000+Math.random()*14000}else{p.x+=Math.sign(d)*(p.t==='dog'?.3:.22);p.dir=d>0?1:-1}}
     else if(now>p.until){p.st='walk';p.tx=p.t==='cat'&&p.fl==='L'&&Math.random()<.35?131+Math.random()*20:90+Math.random()*(W-170)}petDraw(p,F,tick)}
-  if(tick>nextChat){nextChat=tick+420+Math.random()*500;const c=list.filter(o=>!o.a.dir&&!o.m.moving&&(o.m.act||o.m.seated)),A=c[Math.random()*c.length|0];if(A){const B2=c.filter(o=>o!==A&&Math.abs(o.m.y-A.m.y)<2&&Math.abs(o.m.x-A.m.x)<90)[0];if(B2)CHAT={a:A.a.id,ta:PHR[Math.random()*PHR.length|0],ua:tick+210,b:B2.a.id,tb:PHR[Math.random()*PHR.length|0],sb:tick+110,ub:tick+320}}}}
+  if(tick>nextChat){nextChat=tick+420+Math.random()*500;const c=list.filter(o=>!o.a.dir&&!o.a.ask&&!o.m.moving&&!o.m.talk&&o.m.act&&o.m.act.t!=='meet'),A=c[Math.random()*c.length|0];if(A){const B2=c.filter(o=>o!==A&&Math.abs(o.m.y-A.m.y)<2&&Math.abs(o.m.x-A.m.x)<90)[0];if(B2)CHAT={a:A.a.id,ta:PHR[Math.random()*PHR.length|0],ua:tick+210,b:B2.a.id,tb:PHR[Math.random()*PHR.length|0],sb:tick+110,ub:tick+320}}}}
 
 const cush=(g,x,Y,c,h)=>{Rg(g,x-18,Y-13,36,13,c);Rg(g,x-18,Y-13,36,2,h)};
 const ACT={ // activités : emoji, décalage d'assise (dy), mobilier de premier plan (front), particules (note)
+ plans:{e:'📐',dy:3,front:(g,sp,Y)=>{Rg(g,sp.x-14,Y-14,28,5,'#976846');Rg(g,sp.x-10,Y-16,20,2,'#fff7dd')}},
  sofa:{e:'📺',dy:5,front:(g,sp,Y)=>cush(g,sp.x,Y,'#b04a5a','#d4707f')},
  arc:{e:'🎮',front:(g,sp,Y)=>Rg(g,sp.x-4,Y-9,8,2,'#2a2d4a'),keep:1},
  eat:{e:'🍽️',dy:3,front:(g,sp,Y,t)=>{Rg(g,sp.x-16,Y-11,32,11,'#7a5636');Rg(g,sp.x-3,Y-14,6,2,'#fff');if(t%90<8)Rg(g,sp.x+6,Y-16+(t%90>>2),2,2,'#f2c744')}},
@@ -1958,7 +2388,7 @@ const ACT={ // activités : emoji, décalage d'assise (dy), mobilier de premier 
  movie:{e:'🍿',dy:4,front:(g,sp,Y)=>{cush(g,sp.x,Y,'#8a2f3a','#b04656');Rg(g,sp.x+6,Y-18,7,6,'#fff');Rg(g,sp.x+6,Y-20,7,2,'#e0568a')}},
  meet:{e:'💬',dy:3,front:(g,sp,Y)=>{Rg(g,sp.x-17,Y-13,34,13,'#8a6a4a');Rg(g,sp.x-6,Y-16,12,3,'#fafafa')},keep:1},
  bbq:{e:'🍖'},chair:{e:'😎',dy:7,front:(g,sp,Y)=>Rg(g,sp.x-18,Y-8,36,8,'#e0a060')},scope:{e:'🔭'},wine:{e:'🍷'},arch:{e:'🗂️'}};
-let FERR='';function frameSafe(){try{frameDraw()}catch(e){if(FERR!==e.message){FERR=e.message;console.error('image ignorée :',e)}}}   // une erreur ponctuelle ne doit pas figer toute la maison
+let FERR='';function frameSafe(clock){try{frameDraw(clock?.deltaMS)}catch(e){if(FERR!==e.message){FERR=e.message;console.error('image ignorée :',e)}}}   // une erreur ponctuelle ne doit pas figer toute la maison
 // -- caméra qui suit un agent (bouton « Suivre » de sa fiche), jusqu'à ce qu'on déplace la vue ou qu'il parte
 let FOLLOW=null;function stopFollow(home){FOLLOW=null;if(home){UC.s=1;UC.dx=UC.dy=0}}
 function followCam(w,h){const p=P[FOLLOW];if(!p||!SL[FOLLOW]){stopFollow(true);renderCard();return}
@@ -1966,14 +2396,41 @@ function followCam(w,h){const p=P[FOLLOW];if(!p||!SL[FOLLOW]){stopFollow(true);r
 // -- fin de mission : confettis, petit carillon (si le son est activé) et message quand un agent passe de « au travail » à « terminé »
 function celebrate(a){const p=P[a.id];if(p&&FY[p.floor]!==undefined)for(let i=0;i<24;i++)pt.push({k:'conf',x:p.x-14+Math.random()*28,y:p.y-60+Math.random()*16,t:0,L:110,c:['#e0568a','#5b8def','#f2c744','#5fbf80','#fff'][i%5],s:i});
   ['G4','C5','E5'].forEach((n,i)=>setTimeout(()=>tone(n,.5,.08),i*110));toastC('✅ '+ident(a).name+' a terminé')}
-function frameDraw(){tick++;const w=stg.clientWidth,h=stg.clientHeight;if(!w||!h)return;
+function workGesture(fr,a,x,y){
+  const t=CALM?0:tick,beat=t>>3&1,hand=ident(a).rects[1][4],act=a.act||'';
+  if(!act||/réfléchit|analyse/.test(act)){
+    Rg(fr,x-11,y-22-beat,4,4,hand);Rg(fr,x-17,y-30-beat,2,2,'#efe6cb')
+  }else if(/lit |cherche|consulte/.test(act)){
+    Rg(fr,x-15,y-21,9,10,'#fff6dd');
+    for(let i=0;i<3;i++)Rg(fr,x-14,y-19+i*2,5+beat,1,'#68607c')
+  }else if(/modifie|écrit/.test(act)){
+    for(let i=0;i<7;i++)Rg(fr,x-14+beat*2+(i>>1),y-13-i,2,1,i?'#f2bd43':'#38221a')
+  }else{
+    Rg(fr,x-8+beat*3,y-16,3,2,hand);
+    if(/commande|lance|exécute|terminal|💻/.test(act)){
+      Rg(fr,x+6,y-23,9,5,'#122433');Rg(fr,x+7,y-21,3+beat*3,1,'#83ecaf')
+    }
+  }
+}
+let workingByTool={},reportsReady=0;
+let population=new Map(),simData,nextPlan=0,allAgents=[];
+function frameDraw(ms=1000/60){
+  simTime+=Math.max(0,Math.min(ms*.06,4));
+  dtFrames=Math.floor(simTime)-tick;if(!dtFrames)return;
+  tick+=dtFrames;const w=stg.clientWidth,h=stg.clientHeight;if(!w||!h)return;
   if(ov.width!==Math.round(w*DPR)||ov.height!==Math.round(h*DPR)){ov.width=Math.round(w*DPR);ov.height=Math.round(h*DPR);ov.style.width=w+'px';ov.style.height=h+'px';app.resize();vig(w,h)}   // la scène change aussi de taille quand on masque le panneau (pas d'événement « resize » de la fenêtre)
   x.setTransform(DPR,0,0,DPR,0,0);x.clearRect(0,0,w,h);if(phase()!==PH){PH=phase();rebuild()}
+  if(simData!==data){
   pend=new Set(data.incidents.map(i=>i.id));
   // remplaçants : un poste vacant par agent renvoyé, jusqu'à l'arrivée d'une vraie nouvelle session du même outil et du même rôle
   const live=data.agents.filter(a=>!firedSet.has(a.id)),phs=data.fired.filter(f=>Date.now()-f.t<864e5&&!live.some(a=>a.tool===f.tool&&(f.launched||a.boss===f.boss)&&a.born>f.t)).slice(-6)
-    .map(f=>({id:'r:'+f.id,ph:true,tool:f.tool,boss:f.boss,model:f.model,status:'wait',say:(f.launched?'Remplaçant lancé, arrive… (':'En attente de session (')+(f.model||TOOL[f.tool]?.n)+')',task:'',project:'',t:f.t,born:f.t}));
-  const all=[...live,...phs];grow(all);assign(all);
+    .map(f=>({id:'r:'+f.id,ph:true,tool:f.tool,boss:f.boss,model:f.model,status:'wait',say:(f.launchStatus==='failed'?'Échec du lancement (':f.launchStatus==='requested'?'Lancement demandé (':f.launched?'Remplaçant lancé, arrive… (':'En attente de session (')+(f.model||TOOL[f.tool]?.n)+')',task:'',project:'',t:f.t,born:f.t}));
+  workingByTool={};reportsReady=0;
+  for(const a of live)if(a.status==='working')workingByTool[a.tool]=(workingByTool[a.tool]||0)+1;else if(a.veille)reportsReady++;
+  allAgents=[...live,...phs];grow(allAgents);assign(allAgents);
+  population=new Map(allAgents.map(a=>[a.id,a]));collectMeetings(allAgents,Date.now());simData=data;nextPlan=0;
+  }
+  const all=allAgents;
   let xL=-XO,xR=W+XR,yT=0,yB=H;const arm=VROOM&&AN.find(a=>a.id===VROOM),foc=VIS.size>0||!!arm;   // vue « Sims » : on cadre l'étage ou la pièce choisie
   if(arm){xL=arm.x0;xR=arm.x0+AW;const F=FY[arm.floor];yT=TOP+F-(arm.floor==='G'?122:116);yB=TOP+F+14}
   else if(VIS.size){const ix=[...VIS].map(f=>ORD.indexOf(f)),top=ORD[Math.max(...ix)],bot=ORD[Math.min(...ix)];yT=TOP+FY[top]-(top==='D'?124:118);yB=TOP+FY[bot]+(bot==='G'?20:12)}
@@ -1983,15 +2440,16 @@ function frameDraw(){tick++;const w=stg.clientWidth,h=stg.clientHeight;if(!w||!h
   CV={k,ox,oy};maskG.clear();if(foc){maskG.rect(xL+XO,yT,RWd,RH).fill(0xffffff);world.mask=maskG}else world.mask=null;
   x.save();if(foc){x.beginPath();x.rect(ox+(xL+XO)*k,oy+yT*k,RWd*k,RH*k);x.clip()}
  
-  planMeetings(all);
+  if(simTime>=nextPlan){planMeetings(all);nextPlan=simTime+6}
   const list=all.filter(a=>SL[a.id]).map(a=>({a,m:move(a)})),lv=new Set(leaving.map(a=>a.id));
   for(const a of leaving)list.push({a,m:move(a,{zone:'OUT',i:0})});
-  leaving=leaving.filter(a=>{const gone=P[a.id].x<-8&&P[a.id].floor==='G';if(gone)delete P[a.id];return!gone});
+  leaving=leaving.filter(a=>{const gone=P[a.id].x<-XO-8&&P[a.id].floor==='G';if(gone)delete P[a.id];return!gone});
   P.director.y=FY.D;list.push({a:DIRA,m:{x:DX,y:FY.D-5,moving:false,seated:true,S:{x:DX},s:{zone:'DIRECTOR',i:0}}});npcPush(list);
   const dOff=FY.D-DY,gu=gU;gu.clear();const fx0=()=>gu;
   // tableau des règles : une note par règle apprise
   data.rules.slice(-12).forEach((r,i)=>{const nx=74+(i%6)*20,ny=-88+((i/6)|0)*21+dOff;Rg(gu,nx,ny,14,16,['#f7e27a','#f2a6a6','#a6d8f2','#b6e8a6'][i%4]);Rg(gu,nx+3,ny+4,8,1,'#000',.35);Rg(gu,nx+3,ny+8,8,1,'#000',.35);Rg(gu,nx+4,ny-2,2,2,'#c0392b')});
   // lits : tous visibles ; ceux dont l'occupant dort ou se repose reçoivent leur couverture plus bas (devant le dormeur)
+  Rg(gu,-XO,GY-36,10,36,'#553420');Rg(gu,-XO+2,GY-33,8,33,'#956644');Rg(gu,-XO+6,GY-17,2,2,'#ffd56d');
   const taken=new Set(list.filter(o=>o.m.bed).map(o=>o.m.s.i)),seatedAt=new Set(list.filter(o=>o.m.seated).map(o=>o.m.s.zone+o.m.s.i));
   for(let j=0;j<nDorm;j++)for(let i=0;i<BPF;i++)bed(gu,92+i*46,FY['U'+j],!taken.has(j*BPF+i));
   for(const rm of ROOMS)for(let q=0;q<3;q++)if(!seatedAt.has('D'+rm.k+(rm.r*3+q)))deskAt(gu,rm.X+24+q*34,GY,false,false,false);
@@ -2013,15 +2471,15 @@ function frameDraw(){tick++;const w=stg.clientWidth,h=stg.clientHeight;if(!w||!h
   {const d=new Date(),cx=250,cy=28,ang=(v,n)=>v/n*Math.PI*2-Math.PI/2;   // horloge murale à l'heure réelle
    for(const [v,n,len] of [[d.getHours()%12+d.getMinutes()/60,12,3],[d.getMinutes(),60,5]])for(let s=0;s<=len;s++)Rg(gu,cx+Math.cos(ang(v,n))*s,cy+Math.sin(ang(v,n))*s,1,1,'#2b1d14')}
   const fx=gFx;fx.clear();worldLive(list);
-  for(const rm of ROOMS)for(let q=0;q<3;q++){const ph=(tick/2+q*9)%18;Rg(fx,rm.X+131+Math.sin(tick/15+q*2)*2,GY-34-ph,ph>9?3:2,ph>9?3:2,'#fff',.5*(1-ph/18))}   // vapeur des machines à café
-  if(PH!=='night'&&SH.length)for(let i=0;i<dust.length;i++){const m=dust[i],s=SH[m.si%SH.length];m.v=(m.v+.0007+i%5*.0001)%1;m.u=(m.u+Math.sin(tick/50+i)*.0015+1)%1;
+  if(!CALM)for(const rm of ROOMS)for(let q=0;q<3;q++){const ph=(tick/2+q*9)%18;Rg(fx,rm.X+131+Math.sin(tick/15+q*2)*2,GY-34-ph,ph>9?3:2,ph>9?3:2,'#fff',.5*(1-ph/18))}   // vapeur des machines à café
+  if(!CALM&&PH!=='night'&&SH.length)for(let i=0;i<dust.length;i++){const m=dust[i],s=SH[m.si%SH.length];m.v=(m.v+.0007+i%5*.0001)%1;m.u=(m.u+Math.sin(tick/50+i)*.0015+1)%1;
     const yy=s[1]+s[3]+m.v*(s[4]-s[1]-s[3]);Rg(fx,s[0]+(yy-s[1]-s[3])*.55+m.u*s[2],yy,1,1,'#fff6c0',(PH==='dusk'?.5:.7)*Math.max(0,Math.sin(m.v*Math.PI))*(.6+.4*Math.sin(tick/20+i)))}   // poussière dans les rayons
-  {const oc=new Set(list.filter(o=>o.m.act).map(o=>o.m.act.t));for(const s of glowSp){const on=oc.has({tv:'sofa',arc:'arc',cine:'movie',juke:'juke'}[s.kind]||'x');s.alpha=(s.kind==='aq'?.22:s.kind==='str'?(PH==='day'?0:.35):on?.5:.16)*(PH==='day'?.6:1)*(.85+.15*Math.sin(tick/9+s.x))}}
-  lampSp.forEach((s,i)=>{s.visible=!lampOff.has(i);s.alpha=(PH==='night'?.5:PH==='dusk'?.28:.1)+.07*Math.sin(tick/37+s.x)})   // lampes qui vacillent
+  {const oc=new Set(list.filter(o=>o.m.act).map(o=>o.m.act.t));for(const s of glowSp){const on=oc.has({tv:'sofa',arc:'arc',cine:'movie',juke:'juke'}[s.kind]||'x');s.alpha=(s.kind==='aq'?.22:s.kind==='str'?(PH==='day'?0:.35):on?.5:.16)*(PH==='day'?.6:1)*(CALM?.85:.85+.15*Math.sin(tick/9+s.x))}}
+  lampSp.forEach((s,i)=>{s.visible=!lampOff.has(i);s.alpha=(PH==='night'?.5:PH==='dusk'?.28:.1)+(CALM?0:.07*Math.sin(tick/37+s.x))})   // lampes qui vacillent
   const sorted=[...list].sort((p,q)=>p.m.y-q.m.y);
   for(const {a,m} of sorted){const e=ent(a);e.seen=tick;const asleep=a.status==='sleep',done=a.status==='done',inBed=m.bed,flip=(P[a.id]||P.director).flip;
     const hh=hash(a.id),breath=(tick+hh)%90<45?0:1,blink=(tick+hh)%200<6,br=Math.sin((tick+hh)/28),mx=Math.round(m.x),my=Math.round(m.y),fr=e.fr;fr.clear();e.c.zIndex=2000+m.y;
-    const mood=blink||asleep?'c':(a.errors||0)>=3&&a.status==='working'||pend.has(a.id)?'x':done||m.act||FUN[a.id]&&Date.now()<FUN[a.id].until||GR?'h':'';
+    const mood=blink||asleep?'c':(a.errors||0)>=(data.prefs?.threshold||3)&&a.status==='working'||pend.has(a.id)?'x':done||m.act||FUN[a.id]&&Date.now()<FUN[a.id].until||GR?'h':'';
     let pose,tx,ty,mir=false;
     if(inBed&&(asleep||done&&Date.now()-m.bedAt>45000)){   // un « terminé » reste assis 45 s dans son lit, puis s'endort (la coche reste)
       const bx=Math.round(m.S.x);pose='lie';tx=bx-22;ty=my-34-(br>.4?1:0);   // couché sur le côté, la tête sur l'oreiller, couverture qui respire
@@ -2036,45 +2494,51 @@ function frameDraw(){tick++;const w=stg.clientWidth,h=stg.clientHeight;if(!w||!h
     {const fn=FUN[a.id];if(fn&&Date.now()<fn.until&&!m.moving&&!inBed){if(fn.k==='dance'){ty-=Math.abs(Math.sin(tick/6))*4|0;mir=(tick/14|0)%2>0}else if(fn.k==='love'){if(tick%14===0)pt.push({k:'heart',x:mx-2,y:my-40,t:0,L:80})}else if(tick%18===0)pt.push({k:'steam',x:mx+9,y:my-22,t:0,L:50})}}
     e.sp.texture=charTex(a,pose,pose!=='lie'&&(m.moving?(tick+hh)/10&1:(tick+hh)%160<60&&(tick+hh)%20<10));e.sp.scale.x=mir?-1:1;e.sp.x=pose==='lie'?tx:mir?tx+26+PAD:tx-PAD;e.sp.y=pose==='lie'?ty:ty-HEAD;e.sp.alpha=a.ph?.55:asleep?.85:1;e.sp.tint=PH==='night'?0xd6d9f0:0xffffff;
     e.sh.visible=!inBed;e.sh.position.set(mx,my+1);e.gl.visible=false;
+    if(m.talk){const y=my-24+(CALM?0:Math.round(Math.sin(tick/10)));Rg(fr,mx-16,y,10,7,'#fff8dd');Rg(fr,mx-13,y+2,4,2,'#5196be')}
     if(lv.has(a.id)){Rg(fr,mx-8,my-16,16,12,'#b98a58');Rg(fr,mx-8,my-16,16,2,'#8a6540')}   // carton du renvoyé
     if(a.dir){e.sh.visible=false;dirDesk(fr,FY.D,pend.size>0,tick)}
-    else if(m.seated){const wk=a.status==='working';deskAt(fr,m.S.x,GY,wk,wk&&tick%20<10,!a.ph);if(wk){Rg(fr,m.S.x-8+(tick>>2&1)*3,GY-16,3,2,ident(a).rects[1][4]);e.gl.visible=true;e.gl.position.set(m.S.x+11,GY-21);e.gl.alpha=PH==='day'?.18:.4}}}
+    else if(m.seated){const wk=!a.ask&&a.status==='working';if(a.ask){const y=my-23+(CALM?0:Math.round(2*Math.sin(tick/14)));Rg(fr,mx-12,y,3,my-14-y,TOOL[a.tool].c);Rg(fr,mx-13,y-3,4,4,ident(a).rects[1][4])}deskAt(fr,m.S.x,GY,wk,wk&&tick%20<10,!a.ph);if(wk){workGesture(fr,a,m.S.x,GY);e.gl.visible=true;e.gl.position.set(m.S.x+11,GY-21);e.gl.alpha=PH==='day'?.18:.4}}}
   for(const id in EN)if(EN[id].seen!==tick){EN[id].c.destroy({children:true});delete EN[id]}
-  for(let i=pt.length-1;i>=0;i--){const z=pt[i];z.t++;if(z.t>z.L){pt.splice(i,1);continue}const f=1-z.t/z.L;
-    if(z.k==='z'){z.y-=.12;z.x+=Math.sin(z.t/18)*.2+.04;zGlyph(fx,z.x,z.y,z.s+(z.t>70?1:0)+(z.t>120?1:0),Math.min(1,z.t/15)*f)}   // les « z » montent, grossissent et s'estompent
-    else if(z.k==='note'){z.y-=.3;z.x+=Math.sin(z.t/9)*.5;Rg(fx,z.x,z.y,2,5,'#fff',f);Rg(fx,z.x-2,z.y+4,3,2,'#fff',f);Rg(fx,z.x+2,z.y,3,1,'#fff',f)}
-    else if(z.k==='spark'){z.x+=(z.t%2?1:-1)*.8;z.y+=z.t*.08-1;Rg(fx,z.x,z.y,2,2,'#ffd54a',f)}
-    else if(z.k==='steam'){z.y-=.25;Rg(fx,z.x+Math.sin(z.t/8)*2,z.y,3,3,'#fff',.35*f)}
-    else if(z.k==='smoke'){z.y-=.3;z.x+=.2;Rg(fx,z.x,z.y,2+z.t/25|0,2+z.t/25|0,'#aaa',.4*f)}
-    else if(z.k==='heart'){z.y-=.35;z.x+=Math.sin(z.t/10)*.4;for(const [dx,dy] of [[0,0],[2,0],[-1,1],[3,1],[0,2],[2,2],[1,3]])Rg(fx,z.x+dx,z.y+dy,1,1,'#ff5a7a',f)}
-    else if(z.k==='conf'){z.y+=.45;z.x+=Math.sin(z.t/7+z.s)*.5;Rg(fx,z.x,z.y,2,2,z.c,f)}
-    else if(z.k==='fw'){z.vy+=.035;z.x+=z.vx;z.y+=z.vy;Rg(fx,z.x,z.y,2,2,z.c,f)}
+  for(let i=pt.length-1;i>=0;i--){const z=pt[i];z.t+=dtFrames;if(z.t>z.L||CALM&&z.k!=='heart'){pt.splice(i,1);continue}const f=1-z.t/z.L;
+    if(z.k==='z'){z.y-=.12*dtFrames;z.x+=(Math.sin(z.t/18)*.2+.04)*dtFrames;zGlyph(fx,z.x,z.y,z.s+(z.t>70?1:0)+(z.t>120?1:0),Math.min(1,z.t/15)*f)}   // les « z » montent, grossissent et s'estompent
+    else if(z.k==='note'){z.y-=.3*dtFrames;z.x+=Math.sin(z.t/9)*.5*dtFrames;Rg(fx,z.x,z.y,2,5,'#fff',f);Rg(fx,z.x-2,z.y+4,3,2,'#fff',f);Rg(fx,z.x+2,z.y,3,1,'#fff',f)}
+    else if(z.k==='spark'){if(dtFrames%2)z.x+=(z.t%2?1:-1)*.8;z.y+=(z.t*.08-1)*dtFrames;Rg(fx,z.x,z.y,2,2,'#ffd54a',f)}
+    else if(z.k==='steam'){z.y-=.25*dtFrames;Rg(fx,z.x+Math.sin(z.t/8)*2,z.y,3,3,'#fff',.35*f)}
+    else if(z.k==='smoke'){z.y-=.3*dtFrames;z.x+=.2*dtFrames;Rg(fx,z.x,z.y,2+z.t/25|0,2+z.t/25|0,'#aaa',.4*f)}
+    else if(z.k==='heart'){z.y-=.35*dtFrames;z.x+=Math.sin(z.t/10)*.4*dtFrames;for(const [dx,dy] of [[0,0],[2,0],[-1,1],[3,1],[0,2],[2,2],[1,3]])Rg(fx,z.x+dx,z.y+dy,1,1,'#ff5a7a',f)}
+    else if(z.k==='conf'){z.y+=.45*dtFrames;z.x+=Math.sin(z.t/7+z.s)*.5*dtFrames;Rg(fx,z.x,z.y,2,2,z.c,f)}
+    else if(z.k==='fw'){z.vy+=.035*dtFrames;z.x+=z.vx*dtFrames;z.y+=z.vy*dtFrames;Rg(fx,z.x,z.y,2,2,z.c,f)}
     else if(z.k==='star'){Rg(fx,z.x+z.t*3,z.y+z.t*1.5,3,1,'#fff',f);Rg(fx,z.x+z.t*3-4,z.y+z.t*1.5-2,5,1,'#fff6',f)}}
   // texte et bulles : canvas 2D transparent par-dessus le WebGL
   const X=lx=>ox+(lx+XO)*k,Y=ly=>oy+(ly+TOP)*k;
   HOT=[];const plate=(tx,ty,w,h,t,bg,fg,sz=12,hot)=>{x.font=`bold ${sz}px system-ui`;const H2=Math.max(h*k,sz+5),W2=Math.max(w*k,x.measureText(t).width+14);x.fillStyle=bg;x.fillRect(X(tx),Y(ty),W2,H2);if(hot)HOT.push({k:hot,x:X(tx),y:Y(ty),w:W2,h:H2});x.fillStyle=fg;x.fillText(t,X(tx)+7,Y(ty)+H2/2+sz*.36)};   // plaque toujours assez grande pour son texte
   ROOMS.forEach(rm=>signBoard(rm,X(rm.X-1),Y(150.5),k));
+  if(waiting.length)plate(4,GY-85,48,13,'File · '+waiting.length,'#372913','#ffe095',12,'waiting');
   plate(76,16,72,12.6,'Salle de détente','#4d331e','#f0e2c6');
   for(let j=0;j<nDorm;j++){const yy=16-PITCH*(j+1);const tt='Étage · repos'+(nDorm>1?' '+(j+1):'')+(j===nDorm-1&&OVER?' (+'+OVER+' endormis cachés)':'');plate(76,yy,72,12.6,tt,'#4d331e','#f0e2c6')}
   {const lab=(tx,ty,t,c)=>{x.font='bold 11px system-ui';const w=x.measureText(t).width+14;x.fillStyle='#2b1d14cc';x.fillRect(X(tx),Y(ty),w,15);x.fillStyle=c||'#f0e2c6';x.fillText(t,X(tx)+7,Y(ty)+11)};   // étiquettes des ailes, de la terrasse et du sous-sol
-   for(const a of AN){if(a.id==='meeting'&&k>=1.5)boardText(X(a.x0+19),Y(FY[a.floor]-97),132*k,46*k,k);lab(a.x0+6,FY[a.floor]-(a.floor==='G'?112:106),SPEC[a.id].n)}if(hasT)lab(6,FY.T-110,'Terrasse');if(hasB)lab(6,FY.B-104,'Sous-sol · cave et archives')}
-  {const n=data.agents.filter(a=>a.veille&&!firedSet.has(a.id)&&a.status!=='working').length,tt='Veilles · '+n;const sz=Math.max(10,Math.min(16,6*k));x.font=`bold ${sz}px system-ui`;const tw=x.measureText(tt).width,cx=X(310),ty=Y(FY.D-14);x.fillStyle='#2b1d14';x.fillRect(cx-tw/2-5,ty,tw+10,sz+4);HOT.push({k:'inbox',x:cx-tw/2-5,y:ty,w:tw+10,h:sz+4});x.fillStyle='#f2c744';x.fillText(tt,cx-tw/2,ty+sz*.92+1)}   // plaque sur la console, sous la pile
-  plate(67,-123+dOff,126,11,'Bureau du directeur','#2b1d14','#f2c744');plate(67,-105+dOff,126,11,'Règles · '+data.rules.length+(data.rules.length?'':' (aucune pour l’instant)'),'#4d331e','#ffe9b0',Math.max(10,Math.min(15,5.5*k)),'rules');
-  BUB=[];let hov=null;if(tick%300===0)purge(list);const seen1=foc?[oy+yT*k,oy+yB*k,ox+(xL+XO)*k,ox+(xR+XO)*k]:null,inV=!seen1||mouse[1]>=seen1[0]&&mouse[1]<=seen1[1]&&mouse[0]>=seen1[2]&&mouse[0]<=seen1[3];
+   for(const a of AN){if(a.id==='meeting'){const busy=meeting?.phase==='Réunion';plate(a.x0+6,FY.G-116,116,14,busy?'● Réunion en cours':'Salle de réunion','#4d331e',busy?'#aaf4b4':'#ffe9b0',Math.max(10,Math.min(16,k*6)),'board');if(k>=1.5)boardText(X(a.x0+19),Y(FY[a.floor]-97),132*k,46*k,k);continue}if(a.id==='workshop'){plate(a.x0+6,FY.L-108,116,14,'Atelier des projets','#4d331e','#ffe9b0',11,'board');continue}lab(a.x0+6,FY[a.floor]-(a.floor==='G'?112:106),SPEC[a.id].n)}if(hasT)lab(6,FY.T-110,'Terrasse');if(hasB)lab(6,FY.B-104,'Sous-sol · cave et archives')}
+  {const n=reportsReady,tt='Veilles · '+n;const sz=Math.max(10,Math.min(16,6*k));x.font=`bold ${sz}px system-ui`;const tw=x.measureText(tt).width,cx=X(310),ty=Y(FY.D-14);x.fillStyle='#2b1d14';x.fillRect(cx-tw/2-5,ty,tw+10,sz+4);HOT.push({k:'inbox',x:cx-tw/2-5,y:ty,w:tw+10,h:sz+4});x.fillStyle='#f2c744';x.fillText(tt,cx-tw/2,ty+sz*.92+1)}   // plaque sur la console, sous la pile
+  if(k>=1)plate(67,-123+dOff,126,11,'Bureau du directeur','#2b1d14','#f2c744');plate(67,k<1?-121+dOff:-105+dOff,126,11,'Règles · '+data.rules.length+(data.rules.length?'':' (aucune pour l’instant)'),'#4d331e','#ffe9b0',Math.max(10,Math.min(15,5.5*k)),'rules');
+  agentHits=[];BUB=[];let hov=null;if(tick>=nextPurge){purge(list);nextPurge=tick+300}const seen1=foc?[oy+yT*k,oy+yB*k,ox+(xL+XO)*k,ox+(xR+XO)*k]:null,inV=!seen1||mouse[1]>=seen1[0]&&mouse[1]<=seen1[1]&&mouse[0]>=seen1[2]&&mouse[0]<=seen1[3];
   for(const {a,m} of list){const inB=m.bed,sx=X(m.x),sy=Y(m.y-(inB?39:35)),id=ident(a),label=a.dir?'Directeur':a.boss?id.name+' '+(a.ph?'(remplaçant)':TOOL[a.tool].n):id.name;
-    x.font='10px system-ui';const w=x.measureText(label).width+8;x.fillStyle='#000a';x.fillRect(sx-w/2,sy-12,w,13);x.fillStyle=a.dir?'#f2c744':a.boss?TOOL[a.tool].c:'#fff';x.fillText(label,sx-w/2+4,sy-2);
+    const detail=k>=1.15||a.id===sel||a.id===FOLLOW||a.ask||pend.has(a.id)||a.errors>=(data.prefs?.threshold||3)||k>=.85&&a.boss&&(a.status==='working'||m.act?.t==='meet')
+    if(detail&&(k>=.85||a.id===sel||a.id===FOLLOW)){x.font='10px system-ui';const w=x.measureText(label).width+8;x.fillStyle='#000a';x.fillRect(sx-w/2,sy-12,w,13);x.fillStyle=a.dir?'#f2c744':a.boss?TOOL[a.tool].c:'#fff';x.fillText(label,sx-w/2+4,sy-2)}
     if(a.status==='done'){x.fillStyle='#8fe3a8';x.font='bold 16px system-ui';x.fillText('✓',sx+10*k,sy+8*k)}
-    {const fn=FUN[a.id];if(fn&&Date.now()<fn.until&&!m.moving&&!m.bed){x.font='13px system-ui';x.fillText({love:'❤️',coffee:'☕',dance:'💃'}[fn.k],sx+8,sy-16)}else if(a.status==='working'&&(a.errors||0)>=3&&!m.moving&&!m.act){x.font='13px system-ui';x.fillText('😰',sx+8,sy-16)}}
-    if(CHAT&&!hov){if(CHAT.a===a.id&&tick<CHAT.ua)bubble(CHAT.ta,sx,sy-16,'#8a8fa3');else if(CHAT.b===a.id&&tick>CHAT.sb&&tick<CHAT.ub)bubble(CHAT.tb,sx,sy-16,'#8a8fa3')}
-    if(m.act){x.font='13px system-ui';x.fillText((ACT[m.act.t]||{}).e||'🙂',sx-7,sy-16-Math.sin(tick/15)*2)}
+    {const fn=FUN[a.id];if(fn&&Date.now()<fn.until&&!m.moving&&!m.bed){x.font='13px system-ui';x.fillText({love:'❤️',coffee:'☕',dance:'💃'}[fn.k],sx+8,sy-16)}else if(a.status==='working'&&(a.errors||0)>=(data.prefs?.threshold||3)&&!m.moving&&!m.act){x.font='13px system-ui';x.fillText('😰',sx+8,sy-16)}}
+    if(detail&&CHAT&&!hov){if(CHAT.a===a.id&&tick<CHAT.ua)bubble(CHAT.ta,sx,sy-16,'#8a8fa3');else if(CHAT.b===a.id&&tick>CHAT.sb&&tick<CHAT.ub)bubble(CHAT.tb,sx,sy-16,'#8a8fa3')}
+    if(detail&&m.act){x.font='13px system-ui';x.fillText((ACT[m.act.t]||{}).e||'🙂',sx-7,sy-16-Math.sin(tick/15)*2)}
     if(pend.has(a.id)){x.fillStyle='#ff6b6b';x.font='bold 15px system-ui';x.fillText('⚠',sx-6,sy-15)}
+    if(!a.dir&&!a.ph&&(!seen1||sx>=seen1[2]&&sx<=seen1[3]&&sy>=seen1[0]&&sy<=seen1[1]))agentHits.push({id:a.id,x:sx,y:(sy+Y(m.y))/2})
     if(inV&&!a.dir&&Math.abs(mouse[0]-sx)<12*k&&mouse[1]>sy-14&&mouse[1]<Y(m.y))hov={a,sx,sy};
-    if(a.npc&&!hov&&a.say&&(a.id==='npc:pia'?!!NPC.pia.pl:tick%900<300))bubble(a.say,sx,sy-16,'#8a6ad0');
+    if(a.ask&&!lv.has(a.id)&&!pend.has(a.id))bubble('?',sx,sy-(k<.85?1:16),'#d99a2b');
+    else if(!detail)continue;
+    else if(a.npc&&!hov&&a.say&&(a.id==='npc:pia'?!!NPC.pia.pl:tick%900<300))bubble(a.say,sx,sy-16,'#8a6ad0');
     else if(m.act&&m.act.t==='meet'){if(!hov&&(k>=1.5||a.boss))bubble(meetLine(a),sx,sy-16,'#8a8fa3')}
-    else if(a.status==='working'&&!m.moving&&!hov&&!a.dir)bubble(m.talk?'…':doingTxt(a),sx,sy-16,TOOL[a.tool].c)}
+    else if(a.status==='working'&&!m.moving&&!hov&&!a.dir)bubble(m.talk?'✉ Message':doingTxt(a),sx,sy-16,TOOL[a.tool].c)}
   hovId=hov&&!hov.a.ph?hov.a.id:null;stg.style.cursor=hovId||objAt()?'pointer':'';
   if(toast&&tick-toast.t<130){x.globalAlpha=1-(tick-toast.t)/130;x.font='bold 13px system-ui';x.fillStyle='#000a';x.fillText(toast.txt,toast.x+1,toast.y-(tick-toast.t)*.3+1);x.fillStyle='#fff';x.fillText(toast.txt,toast.x,toast.y-(tick-toast.t)*.3);x.globalAlpha=1}
-  if(hov)BUB=[];if(hov)bubble((hov.a.name!=='agent'&&!hov.a.boss&&hov.a.name?hov.a.name+' · ':'')+(hov.a.status==='working'&&hov.a.act||hov.a.say||hov.a.task||hov.a.project),hov.sx,hov.sy-16,TOOL[hov.a.tool].c);x.restore()}
+  if(hov)BUB=[];if(hov)bubble((hov.a.name!=='agent'&&!hov.a.boss&&hov.a.name?hov.a.name+' · ':'')+(hov.a.ask?'❓ attend ta réponse':hov.a.status==='working'&&hov.a.act||hov.a.say||hov.a.task||hov.a.project),hov.sx,hov.sy-16,TOOL[hov.a.tool].c);x.restore()}
 async function initGL(){app=new PIXI.Application();await app.init({resizeTo:stg,background:0x25233a,antialias:false,resolution:DPR,autoDensity:true,roundPixels:true});stg.insertBefore(app.canvas,ov);
   glowTex=radial(64,[[0,'rgba(255,255,255,1)'],[.4,'rgba(255,255,255,.35)'],[1,'rgba(255,255,255,0)']]);shTex=radial(32,[[0,'rgba(0,0,0,.45)'],[.6,'rgba(0,0,0,.25)'],[1,'rgba(0,0,0,0)']]);
   world=new PIXI.Container();maskG=new PIXI.Graphics();world.addChild(maskG);scene=new PIXI.Container();scene.sortableChildren=true;bgSpr=new PIXI.Sprite(PIXI.Texture.EMPTY);
@@ -2086,14 +2550,36 @@ async function initGL(){app=new PIXI.Application();await app.init({resizeTo:stg,
   rebuild();app.ticker.maxFPS=70;app.ticker.add(frameSafe)}   // vitesse des animations identique sur un écran 144 Hz
 const setMouse=e=>{const r=stg.getBoundingClientRect();mouse=onUI(e)?[-9,-9]:[e.clientX-r.left,e.clientY-r.top]};
 const onUI=e=>e.target.closest('#bar,#memp,#dash');
-stg.onmousedown=e=>{SUPCLICK=false;if(e.button===0&&!onUI(e))DRAG={x:e.clientX,y:e.clientY,dx:UC.dx,dy:UC.dy,moved:false}};
-addEventListener('mouseup',()=>{if(DRAG&&DRAG.moved)SUPCLICK=true;DRAG=null});
-stg.addEventListener('wheel',e=>{if(onUI(e))return;e.preventDefault();if(FOLLOW){stopFollow();renderCard()}const r=stg.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,s2=Math.max(.5,Math.min(10,UC.s*Math.exp(-e.deltaY*.0015))),X=(mx-BASE.ox0-UC.dx)/(BASE.kf*UC.s),Y=(my-BASE.oy0-UC.dy)/(BASE.kf*UC.s);UC.dx=mx-BASE.ox0-X*BASE.kf*s2;UC.dy=my-BASE.oy0-Y*BASE.kf*s2;UC.s=s2},{passive:false});
-stg.onmousemove=e=>{if(DRAG&&e.buttons&1){const ddx=e.clientX-DRAG.x,ddy=e.clientY-DRAG.y;if(DRAG.moved||Math.hypot(ddx,ddy)>5){DRAG.moved=true;if(FOLLOW){stopFollow();renderCard()}UC.dx=DRAG.dx+ddx;UC.dy=DRAG.dy+ddy}}setMouse(e)};stg.onmouseleave=()=>mouse=[-9,-9];
+function zoomAt(mx,my,ratio){
+ if(FOLLOW){stopFollow();renderCard()}
+ const scale=Math.max(.5,Math.min(10,UC.s*ratio)),r=scale/UC.s
+ UC.dx=(mx-BASE.ox0)*(1-r)+UC.dx*r;UC.dy=(my-BASE.oy0)*(1-r)+UC.dy*r;UC.s=scale
+}
+stg.addEventListener('wheel',e=>{if(onUI(e))return;e.preventDefault();setMouse(e);zoomAt(...mouse,Math.exp(-e.deltaY*.0015))},{passive:false})
+const pointers=new Map()
+function gesture(){
+ const [a,b]=pointers.values()
+ return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}:a
+}
+stg.onpointerdown=e=>{
+ if(e.button!==0||onUI(e))return
+ setMouse(e);e.target.setPointerCapture(e.pointerId)
+ pointers.set(e.pointerId,{x:mouse[0],y:mouse[1]});DRAG=gesture();SUPCLICK=pointers.size>1
+}
+stg.onpointermove=e=>{
+ if(!pointers.has(e.pointerId)){if(!DRAG)setMouse(e);return}
+ setMouse(e);pointers.set(e.pointerId,{x:mouse[0],y:mouse[1]})
+ const g=gesture(),dx=g.x-DRAG.x,dy=g.y-DRAG.y
+ if(!SUPCLICK&&Math.hypot(dx,dy)<5)return
+ SUPCLICK=true;zoomAt(DRAG.x,DRAG.y,g.d?g.d/DRAG.d:1);UC.dx+=dx;UC.dy+=dy;DRAG=g
+}
+stg.onpointerup=stg.onpointercancel=stg.onlostpointercapture=e=>{if(pointers.delete(e.pointerId))DRAG=gesture()}
+stg.onpointerleave=()=>{if(!DRAG)mouse=[-9,-9]}
 function objAt(){const sx=(mouse[0]-CV.ox)/CV.k-XO,sy=(mouse[1]-CV.oy)/CV.k-TOP,F=UY;if(mouse[0]<0)return null;   // objets interactifs de la salle de détente et lampes
   for(const h of HOT)if(mouse[0]>=h.x&&mouse[0]<=h.x+h.w&&mouse[1]>=h.y&&mouse[1]<=h.y+h.h)return{k:h.k};   // étiquettes : taille fixe à l'écran, donc plus larges que l'objet quand on dézoome
   if(sx>=286&&sx<=334&&sy>=FY.D-42&&sy<=FY.D)return{k:'inbox'};if(sx>=62&&sx<=198&&sy>=FY.D-112&&sy<=FY.D-40)return{k:'rules'};if(sx>=334&&sx<=360&&sy>=FY.D-106&&sy<=FY.D-68)return{k:'cal'};
-  {const me=AN.find(a=>a.id==='meeting');if(me&&sx>=me.x0+16&&sx<=me.x0+154&&sy>=FY.L-100&&sy<=FY.L-48)return{k:'board'}}
+  {const a=AN.find(a=>a.id==='workshop');if(a&&sx>=a.x0+16&&sx<=a.x0+112&&sy>=FY.L-86&&sy<=FY.L-40)return{k:'board'}}
+  {const me=AN.find(a=>a.id==='meeting');if(me&&sx>=me.x0+16&&sx<=me.x0+154&&sy>=FY[me.floor]-100&&sy<=FY[me.floor]-48)return{k:'board'}}
   {const mu=AN.find(a=>a.id==='music');if(mu&&sx>=mu.x0+24&&sx<=mu.x0+86&&sy>=FY.L-56&&sy<=FY.L-16)return{k:'piano',i:Math.max(0,Math.min(8,Math.floor((sx-mu.x0-28)/6)))}}
   {const mu=AN.find(a=>a.id==='music');if(mu&&sx>=mu.x0+126&&sx<=mu.x0+156&&sy>=FY.L-68&&sy<=FY.L)return{k:'juke'}}
   if(hasB){const t=FY.B-110;if(sy>=t&&sy<=FY.B){if(sx>=62&&sx<=126&&sy>=FY.B-34)return{k:'cave',tab:'recent',x:78};if(sx>=150&&sx<=236&&sy>=t+10&&sy<=t+86)return{k:'cave',tab:'recent',x:193};if(sx>=240&&sx<=296&&sy<=t+38)return{k:'cave',tab:'recent',x:268};if(sx>=296&&sx<=446&&sy>=t+10)return{k:'cave',tab:'summaries',x:370}}}
@@ -2101,12 +2587,14 @@ function objAt(){const sx=(mouse[0]-CV.ox)/CV.k-XO,sy=(mouse[1]-CV.oy)/CV.k-TOP,
   for(let i=0;i<LAMPS.length;i++)if(Math.hypot(sx-LAMPS[i][0],sy-LAMPS[i][1])<10)return{k:'lamp',i};
   if(sx>=104&&sx<=158&&sy>=38&&sy<=76)return{k:'tv'};if(sx>=294&&sx<=406&&sy>=34&&sy<=82)return{k:'aq',x:sx};
   for(const [q,cx] of [224,260].entries())if(Math.abs(sx-cx)<=14&&sy>=F-58&&sy<=F-32)return{k:'arc',q};return null}
-stg.onclick=e=>{if(SUPCLICK){SUPCLICK=false;return}if(onUI(e))return;setMouse(e);   // un toucher n'envoie pas de mouvement avant le clic
-  {const o=e.target.tagName==='CANVAS'&&!DECO.on&&objAt();if(o&&WINOBJ[o.k]){winOpen(WINOBJ[o.k]);return}}   // avant les personnages : un agent planté devant ne bloque pas le tableau
+stg.onclick=e=>{if(onUI(e))return;if(SUPCLICK){SUPCLICK=false;return}setMouse(e);   // un toucher n'envoie pas de mouvement avant le clic
+  {const o=e.target.tagName==='CANVAS'&&!DECO.on&&objAt();if(o?.k==='waiting'){openDirectory();return}if(o&&WINOBJ[o.k]){winOpen(WINOBJ[o.k]);return}}   // avant les personnages : un agent planté devant ne bloque pas le tableau
+  if(DECO.on)return decorClick()
+  if(e.pointerType==='touch'||e.pointerType==='pen'){
+    const dist=h=>Math.hypot(mouse[0]-h.x,mouse[1]-h.y)
+    hovId=agentHits.filter(h=>Math.abs(mouse[0]-h.x)<=Math.max(22,12*CV.k)&&Math.abs(mouse[1]-h.y)<=Math.max(22,21*CV.k)).sort((a,b)=>dist(a)-dist(b))[0]?.id
+  }
   if(hovId&&hovId.startsWith('npc:')){npcClick(hovId);return}if(hovId){sel=hovId;renderCard();return}if(e.target.tagName!=='CANVAS')return;
-  if(DECO.on){const sx=(mouse[0]-CV.ox)/CV.k-XO,sy=(mouse[1]-CV.oy)/CV.k-TOP,fl=ORD.find(f=>sy>=FY[f]-118&&sy<=FY[f]+(f==='G'?20:12));if(!fl)return;const i=DECOR.findIndex(d=>d.fl===fl&&Math.abs(d.x-sx)<12);
-    if(i>=0){DECOR.splice(i,1);toast={t:tick,txt:'Retiré',x:mouse[0]-20,y:mouse[1]-10}}else{DECOR.push({t:DECO.item,x:Math.round(sx),fl});toast={t:tick,txt:DN[DECO.item]+' posé(e)',x:mouse[0]-30,y:mouse[1]-10}}
-    try{localStorage.setItem('maison-deco',JSON.stringify(DECOR))}catch{}return}
   const o=objAt();if(!o)return;let txt;if(o.k==='cave'){caveClick(o);return}if(o.k==='piano'){if(!SOUND)toggleSound();pressKey(WN[o.i],550,.22);return}
   if(o.k==='juke'){const ks=tuneKeys(),k=ks[(ks.indexOf(PIANO_REQ||NPC.pia.cur)+1)%ks.length],s=tuneLen(TUNES[k])/1000|0;if(!SOUND)toggleSound();PIANO_REQ=k;toastC('🎵 '+TUNES[k].n+' · '+(s/60|0)+' min '+String(s%60).padStart(2,'0'));return}
   if(o.k==='pet'){txt=o.p.t==='cat'?'Miaou !':'Wouf !';for(let i=0;i<3;i++)pt.push({k:'heart',x:o.p.x+i*4,y:FY[o.p.fl]-24-i*3,t:0,L:80})}else if(o.k==='tv'){chan=(chan+1)%(SCN.length+1);txt=chan?'Chaîne '+chan+' : '+SCN[chan-1][0]:'Zapping auto'}else if(o.k==='aq'){for(let i=0;i<5;i++)food.push({x:o.x-8+i*4,y:38,age:0});txt='Miam !'}
@@ -2117,8 +2605,8 @@ stg.onclick=e=>{if(SUPCLICK){SUPCLICK=false;return}if(onUI(e))return;setMouse(e)
 const SIGN={claude:{bg:'#8a3d22',hi:'#b85f3c',p:{o:'#f0935a',d:'#c96a3a',w:'#fff3e2',k:'#1d1410'},m:['oo.......oo','odo.....odo','oddo...oddo','ooooooooooo','ooooooooooo','ookoooookoo','owwooooowww','.wwwwkwwww.','..wwwwwww..','....www....']},
  codex:{bg:'#1c5a50',hi:'#2f8676',p:{o:'#bfe9df',d:'#5fa394',w:'#0f2b2a',k:'#7dffd8',r:'#ffcf5a'},m:['.....r.....','.....d.....','.ooooooooo.','.owwwwwwwo.','dowkkwkkwod','dowkkwkkwod','.owwwwwwwo.','.ooooooooo.','..odododo..','...ddddd...']},
  opencode:{bg:'#33448f',hi:'#5468c4',p:{o:'#b9a488',d:'#7d6a58',w:'#fffbe8',k:'#1b1a2c',r:'#ffb648'},m:['oo.......oo','ooo.....ooo','ooooooooooo','owwwooowwwo','owkwoookwwo','owwworowwwo','ooooorooooo','odododododo','.ooooooooo.','..rr...rr..']}};
-function signBoard(rm,px,bot,k){const T=SIGN[rm.k],h=Math.max(15*k,19),q=h/15,n=data.agents.filter(a=>a.tool===rm.k&&a.status==='working'&&!firedSet.has(a.id)).length,t=TOOL[rm.k].n+(nR[rm.k]>1?' '+(rm.r+1):'');
-  const st=rm.r?'':k>=1.9?(n?n+' au travail':'au repos'):String(n),r=(a,b,w,hh,c)=>{const x0=Math.round(px+a),y0=Math.round(bot-h+b);x.fillStyle=c;x.fillRect(x0,y0,Math.round(px+a+w)-x0,Math.round(bot-h+b+hh)-y0)};
+function signBoard(rm,px,bot,k){const T=SIGN[rm.k],h=Math.max(15*k,19),q=h/15,n=workingByTool[rm.k]||0,t=(k<.45?TOOL[rm.k].n[0]:k<.75?TOOL[rm.k].n.split(' ')[0]:TOOL[rm.k].n)+(nR[rm.k]>1?' '+(rm.r+1):'');
+  const st=rm.r||k<.75?'':k>=1.9?(n?n+' au travail':'au repos'):String(n),r=(a,b,w,hh,c)=>{const x0=Math.round(px+a),y0=Math.round(bot-h+b);x.fillStyle=c;x.fillRect(x0,y0,Math.round(px+a+w)-x0,Math.round(bot-h+b+hh)-y0)};
   let sz=Math.max(11,Math.min(22,h*.56)),sw,tw;for(;;sz-=.5){x.font=`bold ${sz*.82}px system-ui`;sw=st?x.measureText(st).width+q*4+7:0;x.font=`bold ${sz}px system-ui`;tw=x.measureText(t).width;if(sz<=9||q*18+tw+8+sw<RW*k-2)break}   // rétrécit plutôt que de déborder sur l'enseigne voisine
   const w=Math.max(q*16+tw+8+sw+q*2,k>=1?100*k:0);
   r(0,0,w,h,'#2b1d14');r(q*.7,q*.7,w-q*1.4,h-q*1.4,'#d9a93e');r(q*1.5,q*1.5,w-q*3,h-q*3,T.bg);r(q*1.5,q*1.5,w-q*3,q,T.hi);r(q*1.5,h-q*2.5,w-q*3,q,'#0003');   // bois, filet doré, émail
@@ -2131,14 +2619,14 @@ function signBoard(rm,px,bot,k){const T=SIGN[rm.k],h=Math.max(15*k,19),q=h/15,n=
 function boardText(x0,y0,w,h,k){const m=teamNow(),sz=Math.max(9,Math.min(15,4.6*k)),lh=sz*1.32,n=a=>a.boss?'Patron '+TOOL[a.tool].n:ident(a).name;x.save();x.beginPath();x.rect(x0,y0,w,h);x.clip();let y=y0+lh;
   const line=(t,c,b,dx=0)=>{x.font=(b?'bold ':'')+sz+'px system-ui';let s=t;while(s.length>4&&x.measureText(s).width>w-12-dx)s=s.slice(0,-3)+'…';x.fillStyle=c;x.fillText(s,x0+6+dx,y);y+=lh};
   if(!m)line('Aucune équipe au travail','#5b6270');
-  else{line(n(m.b)+' : '+(m.b.task||m.b.project),'#22252e',true);if(m.b.step){const [i,q]=stepOf(m.b);line('Étape '+m.b.step,'#2f6b45');y-=lh*.75;x.fillStyle='#d5dade';x.fillRect(x0+6,y,w-12,3);x.fillStyle='#2f8a4a';x.fillRect(x0+6,y,(w-12)*(i-1)/q,3);y+=lh*1.05}
+  else{line((m.phase?m.phase+' · ':'')+n(m.b)+' : '+(m.b.task||m.b.project),'#22252e',true);if(m.b.step){const [i,q]=stepOf(m.b);line('Étape '+m.b.step,'#2f6b45');y-=lh*.75;x.fillStyle='#d5dade';x.fillRect(x0+6,y,w-12,3);x.fillStyle='#2f8a4a';x.fillRect(x0+6,y,(w-12)*(i-1)/q,3);y+=lh*1.05}
     const r=Math.max(1,Math.floor((y0+h-y)/lh)+1),l=m.kids.length>r?m.kids.slice(0,r-1):m.kids;for(const a of l){x.fillStyle=STC[a.status];x.fillRect(x0+6,y-sz*.7,sz*.7,sz*.7);line(n(a)+' : '+(a.task||'mission sans titre'),'#333845',false,sz)}if(l.length<m.kids.length)line('+ '+(m.kids.length-l.length)+' autre(s), clique pour voir','#5b6270')}
   x.restore()}
 
 // ---- Fenêtre « registres » : un onglet par sujet, ouverte par les objets de la maison ou le menu ; <dialog> gère Échap et le focus ----
 const reg=document.getElementById("reg"),winh=document.getElementById('winh'),winb=document.getElementById('winb'),WINOBJ={inbox:'vei',rules:'rules',board:'team',sign:'tok',cal:'cal'};let winTab='vei',winHtml='',REG=null,regDay=0,regBusy=false;
 // les registres (journaux des 7 derniers jours) ne sont lus que si la fenêtre est ouverte
-async function regLoad(){if(regBusy||!reg.open||REG&&Date.now()-REG.got<15e3)return;regBusy=true;try{const r=await fetch('/api/registres');if(!r.ok)throw 0;REG=await r.json();REG.got=Date.now()}catch{REG={...(REG||{}),err:true,got:Date.now()}}regBusy=false;winRender()}
+async function regLoad(){if(regBusy||!reg.open||REG&&Date.now()-REG.got<15e3)return;regBusy=true;try{const r=await fetch(readURL('/api/registres'));if(!r.ok)throw 0;REG=await r.json();REG.got=Date.now()}catch{REG={...(REG||{}),err:true,got:Date.now()}}regBusy=false;winRender()}
 const heure=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),jour=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),nb=n=>new Intl.NumberFormat('fr-FR',{notation:'compact',maximumFractionDigits:1}).format(n),duree=ms=>{const m=Math.max(1,Math.round(ms/6e4));return m<60?m+' min':(m/60|0)+' h '+String(m%60).padStart(2,'0')};
 const parJour=(l,f)=>{const g=new Map();for(const h of l){const k=jour(h.t);g.has(k)||g.set(k,[]);g.get(k).push(h)}return[...g].map(([k,v])=>f(k,v)).join('')};
 const withReg=f=>()=>!REG||!REG.days?(REG?.err?'<i>Registres indisponibles : le serveur n’a pas répondu. Nouvel essai dans 15 s.</i>':'<i>Lecture des journaux des 7 derniers jours…</i>'):f(REG);
@@ -2150,20 +2638,20 @@ function md(src){const out=[],L=esc(src).replace(/&#(?:13|10);/g,'').split(/\r?\
     if(m=/^#{1,6}\s+(.+)/.exec(l)){fl();out.push(`<h4>${mdIn(m[1])}</h4>`)}else if(m=/^\s*(?:[-*•]|\d+[.)])\s+(.+)/.exec(l)){if(!ul){fl();out.push('<ul>');ul=true}out.push(`<li>${mdIn(m[1])}</li>`)}
     else if(!l.trim()||/^\s*-{3,}\s*$/.test(l))fl();else{if(ul||tb)fl();p.push(l)}}
   if(pre)out.push('<pre>'+pre.join('\n')+'</pre>');fl();return out.join('')}
-async function repOpen(id){const r=REP={id};winOpen('vei');try{const q=await api('/api/rapport',{id});r.d=q.ok?await q.json():{no:q.status===404?'Aucun rapport gardé pour ce passage.':'Le serveur a refusé la demande.'}}catch{r.d={no:'Serveur injoignable.'}}if(REP===r){winRender();winb.scrollTop=0}}
+async function repOpen(id){if(privateView){REP={id,d:{no:'Détails masqués. Utilise « Révéler les détails » pour lire le rapport.'}};winOpen('vei');return}const r=REP={id};winOpen('vei');try{const q=await api('/api/rapport',{id});r.d=q.ok?await q.json():{no:q.status===404?'Aucun rapport gardé pour ce passage.':'Le serveur a refusé la demande.'}}catch{r.d={no:'Serveur injoignable.'}}if(REP===r){winRender();winb.scrollTop=0}}
 const repBtn=id=>id?`<button data-rep="${esc(id)}">📄 Lire</button>`:'';
-const repView=()=>{const d=REP.d;return'<button data-back>← Toutes les veilles</button>'+(!d?'<p>Ouverture du rapport…</p>':d.no?`<p>${d.no}</p>`:`<h4>${esc(d.title)}</h4><i>${TOOL[d.tool].n}${d.t?' · '+quand(d.t):''}</i><div class=rep>${d.files.map(f=>`<h4>📄 ${esc(f.name)}${f.changed?' <i>(modifié depuis ce passage)</i>':''}</h4>${md(f.text)}`).join('')}${d.files.length?'<h4>Message final</h4>':'<br>'}${d.text?md(d.text):'<i>Cette veille n’a pas laissé de message final.</i>'}</div>`)};
-const HST={fait:['✓','#8fe3a8'],'manqué':['✕ manqué','#ff8a8a'],inconnu:['? inconnu','#a39fba'],attendu:['… attendu','#f2c744']};
+const repView=()=>{const d=REP.d;return'<button data-back>← Toutes les veilles</button>'+(!d?'<p>Ouverture du rapport…</p>':d.no?`<p>${d.no}</p>`:`<button data-export>Télécharger le rapport JSON</button>${d.truncated?'<p>Rapport tronqué</p>':''}<h4>${esc(d.title)}</h4><i>${TOOL[d.tool].n}${d.t?' · '+quand(d.t):''}</i><div class=rep>${d.files.map(f=>`<h4>📄 ${esc(f.name)}${f.truncated?' · tronqué':''}${f.changed||f.modified?' <i>(modifié depuis ce passage)</i>':''}</h4>${md(f.text)}`).join('')}${d.files.length?'<h4>Message final</h4>':'<br>'}${d.text?md(d.text):'<i>Cette veille n’a pas laissé de message final.</i>'}</div>`)};
+const HST={'échec':['✕ échec','#ff8a8a'],fait:['✓','#8fe3a8'],'manqué':['✕ manqué','#ff8a8a'],inconnu:['? inconnu','#a39fba'],attendu:['… attendu','#f2c744']};
 const tname=t=>`<b style="color:${TOOL[t]?.c||'#cfcbe0'}">${esc(TOOL[t]?.n||'Windows')}</b>`,tbl=(h,rows)=>`<table><tr>${h.map(c=>`<th scope=col${c[0]==='#'?' class=n':''}>${c.replace('#','')}</th>`).join('')}</tr>${rows.join('')}</table>`;
 const WINT={
  vei:{n:'Veilles',r(){if(REP)return repView();const l=data.agents.filter(a=>a.veille&&!firedSet.has(a.id)).sort((p,q)=>q.t-p.t);
-   return'<h4>Veilles connues</h4>'+(l.length?tbl(['Outil','Nom','Dernier passage','Résultat','Prochain passage'],l.map(a=>`<tr><td>${tname(a.tool)}<td>${esc(a.plan?a.name:a.task||a.project)}<br><i>${esc(ident(a).name)}</i><td>${a.status==='working'?'en cours':a.t?quand(a.t):'jamais lancée'}<td>${esc(a.say||'(pas de message)')} ${a.t?repBtn(a.id):''}<td>${a.next?quand(a.next):'<i>non connu</i>'}</tr>`)):'<i>Aucune veille détectée (tâche planifiée Codex, mot-clé « veille » ou session OpenCode archivée).</i>')
+   return'<h4>Veilles connues</h4>'+(l.length?tbl(['Outil','Nom','Dernier passage','Résultat','Prochain passage'],l.map(a=>`<tr><td>${tname(a.tool)}<td>${esc(a.plan?a.name:a.task||a.project)}<br><i>${esc(ident(a).name)}</i><td>${a.status==='working'?'en cours':a.t?quand(a.t):'jamais lancée'}<td>${esc(a.say||'(pas de message)')} ${a.t?repBtn(a.sessionId||a.id):''}<td>${a.next?quand(a.next):'<i>non connu</i>'}</tr>`)):'<i>Aucune veille détectée (tâche planifiée Codex, mot-clé « veille » ou session OpenCode archivée).</i>')
     +'<h4>Passages des 7 derniers jours</h4>'+withReg(R=>R.hist.length?'<i>« Manqué » : l’heure prévue est passée et l’outil n’a rien lancé. « Inconnu » : l’outil ne garde pas de trace, ou la règle a pu changer depuis.</i>'+parJour(R.hist,(d,l)=>`<h4>${d}</h4>`+tbl(['Heure','Outil','Veille ou tâche','Passage'],l.map(h=>`<tr><td>${heure(h.t)}<td>${tname(h.tool)}<td>${esc(h.name)}<td><span style="color:${HST[h.state][1]}">${HST[h.state][0]}</span> ${esc(h.res||'')} ${repBtn(h.ref)}</tr>`))):'<i>Aucun passage sur 7 jours.</i>')()}},
  cal:{n:'Calendrier',r:withReg(R=>'<h4>Prochaines tâches planifiées</h4>'+(R.next.length?parJour(R.next,(d,l)=>`<h4>${d}</h4>`+tbl(['Heure','Outil','Tâche',''],l.map(h=>`<tr><td>${heure(h.t)}<td>${tname(h.tool)}<td>${esc(h.name)}<td><i>${h.sure?'heure donnée par l’outil':'calculée d’après la règle'}</i></tr>`))):'<i>Aucune tâche planifiée active.</i>')
-    +'<h4>Toutes les tâches connues</h4>'+(R.plans.length?tbl(['Outil','Tâche','État','Dernier passage'],R.plans.map(p=>`<tr><td>${tname(p.tool)}<td>${esc(p.name)}<td>${p.on?'active':p.once&&p.last?'unique, déjà passée':'en pause'}${p.on&&!p.rule&&!p.once?' <i>(règle non comprise : seul le prochain passage est affiché)</i>':''}<td>${p.last?quand(p.last):'jamais'}</tr>`)):'<i>Aucune.</i>')
+    +'<h4>Toutes les tâches connues</h4>'+(R.plans.length?tbl(['Outil','Tâche','État','Dernier passage'],R.plans.map(p=>`<tr><td>${tname(p.tool)}<td>${esc(p.name)}${p.incomplete?' · historique ou règle incomplets':''}<td>${p.on?'active':p.once&&p.last?'unique, déjà passée':'en pause'}${p.on&&!p.rule&&!p.once?' <i>(règle non comprise : seul le prochain passage est affiché)</i>':''}<td>${p.last?quand(p.last):'jamais'}</tr>`)):'<i>Aucune.</i>')
     +`<p><i>${R.windows?'':'Planificateur Windows illisible pour le moment. '}${R.plans.some(p=>p.tool==='opencode')?'':R.ocSched?'OpenCode : sa table de planification est vide. ':'OpenCode : aucune donnée de planification trouvée. '}Les tâches planifiées dans le cloud ne laissent rien sur ce PC et n’apparaissent pas ici.</i></p>`)},
  tok:{n:'Jetons et quotas',r:withReg(R=>{const C={claude:TOOL.claude.c,codex:TOOL.codex.c,opencode:TOOL.opencode.c,mem:'#c9a2e8'},sum=(l,k)=>l.reduce((s,v)=>s+v[k],0),d0=R.days[0],c=R.cost.reduce((a,b)=>a+b,0);
-   return`<h4>Du ${jour(d0)} à maintenant</h4>`+tbl(['Outil','#Générés aujourd’hui','#Générés sur 7 jours','#Entrée','#Mis en cache','#Relus en cache','Générés par jour'],['claude','mem','codex','opencode'].map(k=>{const l=R.usage[k],m=Math.max(1,...l.map(v=>v.out));return`<tr><td>${k==='mem'?`<b style="color:${C.mem}">Claude-mem</b><br><i>mémoire, via Claude</i>`:tname(k)}<td class=n>${nb(l.at(-1).out)}<td class=n><b>${nb(sum(l,'out'))}</b><td class=n>${nb(sum(l,'in'))}<td class=n>${nb(sum(l,'write'))}<td class=n>${nb(sum(l,'cached'))}<td><div class=bars>${l.map((v,i)=>`<div title="${jour(R.days[i])} : ${nb(v.out)}"><u style="height:${v.out/m*32}px;background:${C[k]}"></u>${new Date(R.days[i]).getDate()}</div>`).join('')}</div></tr>`}))
+   return projectUsage(R)+`<h4>Du ${jour(d0)} à maintenant</h4>`+tbl(['Outil','#Générés aujourd’hui','#Générés sur 7 jours','#Entrée','#Mis en cache','#Relus en cache','Générés par jour'],['claude','mem','codex','opencode'].map(k=>{const l=R.usage[k],m=Math.max(1,...l.map(v=>v.out));return`<tr><td>${k==='mem'?`<b style="color:${C.mem}">Claude-mem</b><br><i>mémoire, via Claude</i>`:tname(k)}<td class=n>${nb(l.at(-1).out)}<td class=n><b>${nb(sum(l,'out'))}</b><td class=n>${nb(sum(l,'in'))}<td class=n>${nb(sum(l,'write'))}<td class=n>${nb(sum(l,'cached'))}<td><div class=bars>${l.map((v,i)=>`<div title="${jour(R.days[i])} : ${nb(v.out)}"><u style="height:${v.out/m*32}px;background:${C[k]}"></u>${new Date(R.days[i]).getDate()}</div>`).join('')}</div></tr>`}))
     +'<p><i>Chaque message est compté une seule fois. « Relus en cache » : le contexte renvoyé à chaque échange, ce qui explique les grands nombres. L’échelle des barres est propre à chaque outil.</i></p><h4>Quotas</h4>'
     +(Object.values(R.limits).map(q=>`<div>${tname('codex')} <i>abonnement ${esc(q.plan)} · relevé du ${quand(q.t)}</i></div>`+q.w.map(w=>w.reset<Date.now()?`<div>Fenêtre de ${w.min>=1440?w.min/1440+' jours':w.min/60+' h'} : remise à zéro depuis ce relevé</div>`:`<div>Fenêtre de ${w.min>=1440?w.min/1440+' jours':w.min/60+' h'} : <b>${w.used} %</b> utilisés, remise à zéro ${quand(w.reset)}</div><div class=q><u style="width:${Math.min(100,w.used)}%;background:${w.used>=80?'#ff8a8a':C.codex}"></u></div>`).join('')).join('')||`<div>${tname('codex')} : aucun relevé de quota sur 7 jours</div>`)
     +`<div>${tname('claude')} : le quota n’est pas écrit dans les journaux de ce PC</div><div>${tname('opencode')} : pas de quota ; coût annoncé par OpenCode sur 7 jours : ${c.toLocaleString('fr-FR',{style:'currency',currency:'USD'})}</div>`})},
@@ -2177,19 +2665,144 @@ const WINT={
    (others.length?`<p><i>Autres sessions de cet outil, sans lien avec ce patron : ${others.map(k=>esc(ident(k).name+' ('+(k.task||k.project)+')')).join(', ')}</i></p>`:'')}).join('')||'<i>Aucune équipe au travail. Une réunion a lieu quand un patron confie une mission à un sous-agent, ou quand un sous-agent termine la sienne.</i>'}},
  rules:{n:'Règles',r:()=>'<h4>Règles apprises des fautes</h4>'+(data.rules.length?tbl(['Règle','Agent fautif','Date'],[...data.rules].reverse().map(r=>`<tr><td>${esc(r.text)}<td>${esc(r.from)}<td>${r.t?quand(r.t):''}</tr>`)):'<i>Aucune règle pour l’instant. Le directeur en écrit une quand il renvoie un agent convoqué.</i>')}};
 function winRender(){if(!reg.open)return;regLoad();const h=Object.entries(WINT).map(([k,t])=>`<button data-w="${k}" aria-selected="${k===winTab}">${t.n}</button>`).join(''),b=WINT[winTab].r();if(h+b===winHtml)return;winHtml=h+b;
-  const f=winh.contains(document.activeElement)&&document.activeElement.dataset.w;winh.innerHTML='<b>📖 Registres</b>'+h+'<button data-x>✕ Fermer</button>';if(f)winh.querySelector(`[data-w="${f}"]`)?.focus();winb.innerHTML=b}   // ne réécrit que si le contenu change : garde le défilement et le focus
+  const focused=reg.contains(document.activeElement)&&document.activeElement;const f=winh.contains(document.activeElement)&&document.activeElement.dataset.w;winh.innerHTML='<b>📖 Registres</b>'+h+'<button data-x>✕ Fermer</button>';if(f)winh.querySelector(`[data-w="${f}"]`)?.focus();winb.innerHTML=b;restoreButton(reg,focused)}   // ne réécrit que si le contenu change : garde le défilement et le focus
 function winOpen(k){winTab=k;winHtml='';mouse=[-9,-9];if(!reg.open)reg.showModal();winRender();winb.scrollTop=0}
 reg.onclick=e=>{if(e.target===reg||e.target.closest('[data-x]')){reg.close();return}const rp=e.target.closest('[data-rep]');if(rp){repOpen(rp.dataset.rep);return}if(e.target.closest('[data-back]')){REP=null;winRender();winb.scrollTop=0;return}const dd=e.target.closest('[data-day]');if(dd){regDay=+dd.dataset.day;winRender();winb.querySelector(`[data-day="${regDay}"]`)?.focus();return}const b=e.target.closest('[data-w]');if(b){REP=null;winTab=b.dataset.w;winRender();winb.scrollTop=0}};reg.onclose=()=>{REP=null};vei.onclick=e=>{const b=e.target.closest('[data-rep]');if(b)repOpen(b.dataset.rep)};
 
 // ---- Interface : fiche de l'agent choisi, convocations du directeur, règles ----
 const api=(u,b)=>fetch(u,{method:'POST',headers:{'x-maison':'1','content-type':'application/json'},body:JSON.stringify(b)});
-function renderCard(){const a=data.agents.find(a=>a.id===sel);if(!a||firedSet.has(a.id)){card.innerHTML='';return}
-  card.innerHTML=`<div class=cardx><b style="color:${TOOL[a.tool].c}">${esc(ident(a).name)} · ${esc(TOOL[a.tool].n)}</b> <i>${esc(a.status)} · ${esc(a.project)}${a.model?' · '+esc(a.model):''}</i><br>🎯 ${esc(a.task||a.say)}<br>${a.step?'📋 Étape '+esc(a.step)+'<br>':''}${a.acts?.length?'<i>Dernières actions</i>'+[...a.acts].reverse().map((q,i)=>`<div${i?' style="opacity:.65"':''}><i>${new Date(q.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</i> ${esc(q.text)}</div>`).join(''):''}${a.next?'<i>⏰ Prochain passage : '+quand(a.next)+'</i><br>':''}${pend.has(a.id)?'<i>Déjà convoqué chez le directeur.</i>':'<button class=red id=fault>⚠ Faute : convoquer chez le directeur</button>'}<br><button data-fun=love>❤ Câlin</button> <button data-fun=coffee>☕ Café</button> <button data-fun=dance>💃 Danser</button> <button data-follow>${FOLLOW===a.id?'⏹ Ne plus suivre':'🎥 Suivre'}</button></div>`;
-  const b=document.getElementById('fault');if(b)b.onclick=async()=>{await api('/api/faute',{id:a.id,tool:a.tool,boss:a.boss,model:a.model||'',name:ident(a).name,project:a.project,cwd:a.cwd||'',task:a.task||'',parent:a.parent||''});load()}}
+// Le rechargement retire aussi les anciens textes des bulles, registres et caches de dessin.
+const controlEl=id=>document.getElementById(id);
+const privateView=new URLSearchParams(location.search).get('private')==='1';
+const readURL=url=>url+(privateView?'?private=1':'');
+const shield=controlEl('privacy');
+shield.textContent=privateView?'Révéler les détails':'Masquer les détails';
+shield.setAttribute('aria-pressed',String(privateView));
+shield.onclick=()=>{
+  const url=new URL(location.href);
+  if(privateView)url.searchParams.delete('private');else url.searchParams.set('private','1');
+  location.replace(url);
+};
+const prefsForm=controlEl('preferences'), prefFlags=['ask','veille','fin','blocage'];
+let prefsReady=false;
+prefsForm.onsubmit=async e=>{
+  e.preventDefault();
+  const f=prefsForm.elements,prefs={threshold:+f.threshold.value,delay:+f.delay.value};
+  for(const k of prefFlags)prefs[k]=f[k].checked;
+  const output=prefsForm.querySelector('output');
+  try{
+    const r=await api('/api/alertes',{on:!!data.alertes,prefs});
+    if(!r.ok||!(await r.json()).ok)throw Error();
+    output.value='Enregistré';await load();
+  }catch{output.value='Réglages non enregistrés'}
+};
+const readActions=new Set();
+try{for(const key of JSON.parse(localStorage.getItem('maison-lus')||'[]'))readActions.add(key)}catch{}
+const toolFilter=controlEl('byTool'),projectFilter=controlEl('byProject'),onlyNew=controlEl('onlyNew'),actionList=controlEl('actions');
+function pendingActions(d){
+  const events=[];
+  function add(a,kind,t){
+    if(!t)return;
+    const key=kind+'-'+hash(a.sessionId||a.id)+'-'+t;
+    events.push({a,kind,t,key});
+  }
+  for(const a of d.agents){
+    if(firedSet.has(a.id))continue;
+    add(a,'Réponse attendue',a.ask);
+    if(a.veille)add(a,'Veille',a.fin||a.status!=='working'&&a.t);
+    else add(a,'Mission terminée',a.fin||a.status==='done'&&a.t);
+  }
+  for(const i of d.incidents)add(i,'Convocation',i.t);
+  return events.sort((a,b)=>b.t-a.t);
+}
+function filterChoices(el,all,values){
+  const old=el.value,html='<option value="">'+all+'</option>'+[...new Set(values.filter(Boolean))].sort().map(v=>'<option value="'+esc(v)+'">'+esc(el===toolFilter?TOOL[v]?.n:v)+'</option>').join('');
+  if(el.lastChoices===html)return;
+  el.innerHTML=el.lastChoices=html;
+  if(values.includes(old))el.value=old;
+}
+let queueRows=[];
+function showActions(){
+  const rows=pendingActions(data);
+  filterChoices(toolFilter,'Tous les outils',rows.map(r=>r.a.tool));
+  filterChoices(projectFilter,'Tous les projets',rows.map(r=>r.a.project));
+  controlEl('countActions').textContent=rows.filter(r=>!readActions.has(r.key)).length;
+  queueRows=rows.filter(({a,key})=>(!onlyNew.checked||!readActions.has(key))&&(!toolFilter.value||toolFilter.value===a.tool)&&(!projectFilter.value||projectFilter.value===a.project));
+  const html=queueRows.map(({a,kind,key,t},i)=>'<button data-row="'+i+'">'+(readActions.has(key)?'✓ ':'')+kind+' · '+esc(a.project)+'<br>'+esc(TOOL[a.tool]?.n)+' · '+esc(kind==='Convocation'?a.name:ident(a).name)+' · '+esc(quand(t))+'</button>').join('')||'<i>Rien à traiter</i>';
+  if(actionList.lastHTML!==html)actionList.innerHTML=actionList.lastHTML=html;
+}
+for(const el of [toolFilter,projectFilter,onlyNew])el.onchange=showActions;
+actionList.onclick=e=>{
+  const b=e.target.closest('[data-row]');if(!b)return;
+  const {a,key,kind}=queueRows[b.dataset.row];
+  readActions.add(key);
+  while(readActions.size>800)readActions.delete(readActions.values().next().value);
+  try{localStorage.setItem('maison-lus',JSON.stringify([...readActions]))}catch{}
+  showActions();
+  if(kind==='Veille')return repOpen(a.sessionId||a.id);
+  if(kind==='Convocation'){const c=[...inc.querySelectorAll('.cardx')].find(c=>c.dataset.id===a.id);(c||inc).scrollIntoView({block:'nearest'});return}
+  sel=a.id;renderCard();card.scrollIntoView({block:'nearest'});
+};
+function renderControl(){
+  const sources=Object.entries(data.sources||{}),state={ok:'✓ disponible',absent:'– absent',degraded:'⚠ dégradé'};
+  controlEl('signals').textContent='Sources · '+(sources.map(([k,s])=>TOOL[k].n.split(' ')[0]+' '+(state[s.status]||'?')[0]).join('  ')||'non renseignées');
+  controlEl('health').innerHTML=sources.map(([k,s])=>'<p>'+esc(TOOL[k].n)+' · '+state[s.status]+'<br>Dernier succès · '+(s.lastOk?new Date(s.lastOk).toLocaleString('fr-FR'):'aucun')+'</p>').join('');
+  if(!prefsReady&&data.prefs){
+    for(const k of prefFlags)prefsForm.elements[k].checked=data.prefs[k];
+    for(const k of ['threshold','delay'])prefsForm.elements[k].value=data.prefs[k];
+    prefsReady=true;
+  }
+  showActions();
+}
+function progressInfo(a){
+  const notes=[];
+  if(a.ask)notes.push('❓ attend ta réponse');
+  if(a.openCount)notes.push(a.openCount+' appel(s) en cours');
+  if(a.realParent&&!privateView)notes.push('Session parente · '+esc(a.realParent));
+  if(a.blockedSince)notes.push((a.errors||0)+' erreurs · bloqué depuis '+Math.max(0,Math.floor((Date.now()-a.blockedSince)/1000))+' s');
+  else if(a.recovered)notes.push('Reprise après erreur');
+  return notes.length?notes.join('<br>')+'<br>':'';
+}
+function projectUsage(r){
+  return (r.missing?.length?'<p>Données absentes · '+esc(r.missing.join(', '))+'</p>':'')+
+    (r.limitsAt?'<p>Dernier relevé · '+esc(quand(r.limitsAt))+'</p>':'')+
+    (r.projects?.length?'<h4>Par projet sur 7 jours</h4>'+tbl(['Outil','Projet','#Entrée','#Générés','#Écrits en cache','#Relus'],r.projects.map(p=>'<tr><td>'+tname(p.tool)+'<td>'+esc(p.project)+'<td class=n>'+nb(p.in)+'<td class=n>'+nb(p.out)+'<td class=n>'+nb(p.write)+'<td class=n>'+nb(p.cached)+'</tr>')):'');
+}
+winb.addEventListener('click',e=>{
+  if(!e.target.closest('[data-export]')||!REP?.d||privateView)return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(REP.d,null,2)],{type:'application/json'}));
+  a.download='veille.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+
+function renderCard(){const focused=card.contains(document.activeElement)&&document.activeElement;const a=data.agents.find(a=>a.id===sel);if(!a||firedSet.has(a.id)){card.innerHTML='';return}
+  card.innerHTML=`<div class=cardx><b style="color:${TOOL[a.tool].c}">${esc(ident(a).name)} · ${esc(TOOL[a.tool].n)}</b> <i>${esc(a.status)} · ${esc(a.project)}${a.model?' · '+esc(a.model):''}</i><br>${progressInfo(a)}🎯 ${esc(a.task||a.say)}<br>${a.step?'📋 Étape '+esc(a.step)+'<br>':''}${a.acts?.length?'<i>Dernières actions</i>'+[...a.acts].reverse().map((q,i)=>`<div${i?' style="opacity:.65"':''}><i>${new Date(q.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</i> ${esc(q.text)}</div>`).join(''):''}${a.next?'<i>⏰ Prochain passage : '+quand(a.next)+'</i><br>':''}${privateView?'':pend.has(a.id)?'<i>Déjà convoqué chez le directeur.</i>':'<button class=red id=fault>⚠ Faute : convoquer chez le directeur</button>'}<br><button data-fun=love>❤ Câlin</button> <button data-fun=coffee>☕ Café</button> <button data-fun=dance>💃 Danser</button> <button data-follow aria-pressed="${FOLLOW===a.id}">${FOLLOW===a.id?'⏹ Ne plus suivre':'🎥 Suivre'}</button></div>`;
+  restoreButton(card,focused);const b=document.getElementById('fault');if(b)b.onclick=async()=>{await api('/api/faute',{id:a.id,tool:a.tool,boss:a.boss,model:a.model||'',name:ident(a).name,project:a.project,cwd:a.cwd||'',task:a.task||'',parent:a.parent||''});load()}}
 card.onclick=e=>{if(e.target.closest('[data-follow]')&&sel){if(FOLLOW===sel)stopFollow(true);else{FOLLOW=sel;VIS.clear();VROOM=null;renderBar()}renderCard();return}const b=e.target.closest('[data-fun]');if(b&&sel){FUN[sel]={k:b.dataset.fun,until:Date.now()+7000}}};
-doing.onclick=e=>{const b=e.target.closest('[data-sel]');if(b){sel=b.dataset.sel;renderCard();card.scrollIntoView({behavior:'smooth',block:'nearest'})}};
+const directory=document.getElementById('directory'),agentFilter=document.getElementById('agentFilter')
+function openDirectory(){
+ document.querySelector('aside').style.display=''
+ agentFilter.focus();agentFilter.scrollIntoView({block:'nearest'})
+}
+function restoreButton(container,old){
+ if(old?.tagName!=='BUTTON'||old.isConnected)return
+ const b=[...container.querySelectorAll('button')].find(b=>old.id?b.id===old.id:Object.keys(old.dataset).length&&Object.keys(old.dataset).every(k=>old.dataset[k]===b.dataset[k]))
+ b?.focus({preventScroll:true})
+}
+function renderDirectory(){
+ const focused=directory.contains(document.activeElement)&&document.activeElement
+ const query=agentFilter.value.trim().toLocaleLowerCase().split(/\s+/)
+ directory.innerHTML=data.agents.filter(a=>!firedSet.has(a.id)).map(a=>{
+   const name=ident(a).name,tool=TOOL[a.tool].n,status=SL[a.id]?.i<0?'En file d’attente':pend.has(a.id)?'⚠ Convoqué':a.ask?'❓ Attente de réponse':({working:'▶ ',idle:'Ⅱ ',sleep:'☾ ',done:'✓ '}[a.status]||'')+STN[a.status]
+   const label=[name,a.name,tool,a.project,status,a.status].join(' ').toLocaleLowerCase()
+   return query.every(q=>label.includes(q))?`<button class=m data-sel="${esc(a.id)}"><b>${esc(name)} · ${esc(tool)}</b><br><i>${esc(a.project)} · ${esc(status)}</i></button>`:''
+ }).join('')||'<i>Aucun agent</i>'
+ restoreButton(directory,focused)
+}
+agentFilter.oninput=renderDirectory
+directory.onclick=doing.onclick=e=>{const b=e.target.closest('[data-sel]');if(b){sel=b.dataset.sel;renderCard();card.tabIndex=-1;card.focus({preventScroll:true});card.scrollIntoView({behavior:CALM?'instant':'smooth',block:'nearest'})}};
 let flash='',incKey=null; // null = à redessiner ; évite de vider la zone de saisie à chaque rafraîchissement
-function renderInc(){const key=data.incidents.map(i=>i.id).join('|');if(key===incKey)return;incKey=key;
+function renderInc(){if(privateView){inc.textContent=data.incidents.length?'Convocations masquées':'';return}const key=data.incidents.map(i=>i.id).join('|');if(key===incKey)return;incKey=key;
   inc.innerHTML=data.incidents.map(i=>`<div class=cardx data-id="${esc(i.id)}"><b>⚠ ${esc(i.name)}</b> <i>${esc(TOOL[i.tool]?.n||i.tool)} · ${esc(i.project)} · ${i.kind==='auto'?i.n+' commandes en erreur':'faute signalée'}</i>
     <div><i>Règle rédigée par le patron (modifiable) :</i></div><textarea class=rule placeholder="Le patron rédige la règle…"></textarea>
     <div><i>Mission du remplaçant (même outil, même modèle, même dossier) :</i></div><textarea class=mission>${esc(i.task)}</textarea>${i.parent&&i.tool==='claude'?`<label><input type=checkbox class=notify checked> Prévenir le patron : il relance l'agent dans sa session</label><br>`:''}<label><input type=checkbox class=launch ${i.parent&&i.tool==='claude'?'':'checked'}> Lancer une session indépendante (même modèle)</label>
@@ -2197,24 +2810,30 @@ function renderInc(){const key=data.incidents.map(i=>i.id).join('|');if(key===in
   for(const c of inc.querySelectorAll('.cardx')){const ta=c.querySelector('.rule');   // le patron rédige : seules des métadonnées partent, la règle reste à valider
     api('/api/draft',{id:c.dataset.id}).then(r=>r.json()).then(j=>{if(j.rule&&!ta.value)ta.value=j.rule;else if(!j.rule&&!ta.value)ta.placeholder='Pas de brouillon du patron : écris la règle'}).catch(()=>{})}}
 inc.onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const c=b.closest('.cardx'),m=c.querySelector('.mission'),l=c.querySelector('.launch');
-  const r=await (await api('/api/verdict',{id:c.dataset.id,action:b.dataset.a,rule:c.querySelector('.rule').value,launch:!!(l&&l.checked),notify:!!c.querySelector('.notify:checked'),mission:m?m.value:''})).json().catch(()=>({}));
-  const p=[];if(b.dataset.a==='virer'){if(c.querySelector('.notify:checked'))p.push(r.notified?'Patron prévenu.':'Patron non prévenu.');if(l&&l.checked)p.push(r.launched?'Remplaçant lancé.':'Remplaçant non lancé (mission, dossier ou CLI manquants).')}
+  if(b.disabled)return;b.disabled=true;let r;try{r=await (await api('/api/verdict',{id:c.dataset.id,action:b.dataset.a,rule:c.querySelector('.rule').value,launch:!!(l&&l.checked),notify:!!c.querySelector('.notify:checked'),mission:m?m.value:''})).json().catch(()=>({}));
+  if(!r.ok)throw Error()}catch{b.disabled=false;toastC('Décision non enregistrée');return}
+  const p=[];if(b.dataset.a==='virer'){if(c.querySelector('.notify:checked'))p.push(r.notified?'Patron prévenu.':'Patron non prévenu.');if(l&&l.checked)p.push(({requested:'Lancement demandé.',started:'Remplaçant démarré.',failed:'Échec du lancement.'})[r.launchStatus]||'Aucun lancement.')}
   flash=p.join(' ');incKey=null;load()};
 
-function notify(){for(const m of data.chat){const key=m.fromId+m.toId+m.t;if(seen.has(key))continue;seen.add(key);if(!first&&Date.now()-m.t<60e3)visits.push({from:m.fromId,to:m.toId,until:Date.now()+6000})}first=false;const ks=new Set(data.chat.map(m=>m.fromId+m.toId+m.t));for(const k of seen)if(!ks.has(k))seen.delete(k)}
-async function load(){let j;try{j=await (await fetch('/api')).json();if(j.error)throw 0}catch{sum.innerHTML='<b style="color:#ff6b6b">Serveur injoignable</b> : la maison garde le dernier état connu.';return}
+function notify(){for(const m of data.chat){const key=m.fromId+m.toId+m.t;if(seen.has(key))continue;seen.add(key);if(!first&&Date.now()-m.t<60e3)visits.push({from:m.fromId,to:m.toId,until:Date.now()+180000})}first=false;const ks=new Set(data.chat.map(m=>m.fromId+m.toId+m.t));for(const k of seen)if(!ks.has(k))seen.delete(k)}
+let lastRequest=0;
+async function load(){const request=++lastRequest;let j;try{j=await (await fetch(readURL('/api'))).json();if(request!==lastRequest)return;if(j.error)throw 0}catch{if(request!==lastRequest)return;sum.innerHTML='<b style="color:#ff6b6b">Serveur injoignable</b> : la maison garde le dernier état connu.';return}
  try{const al=data.alertes;data=j;if(al!==j.alertes)renderBar();notify();const nom=(id,n)=>{const a=data.agents.find(a=>a.id===id);return a?a.boss?'Patron '+TOOL[a.tool].n:ident(a).name:n};
   for(const id of firedSet)if(!data.fired.some(f=>f.id===id))firedSet.delete(id);
   for(const f of data.fired)if(!firedSet.has(f.id)){firedSet.add(f.id);if(!firstFired&&P[f.id]&&AGLAST[f.id]){leaving.push(AGLAST[f.id]);delete SL[f.id];delete LS[f.id]}}firstFired=false;
-  for(const a of data.agents)if(a.status==='done'&&AGLAST[a.id]&&['working','idle'].includes(AGLAST[a.id].status)&&!firedSet.has(a.id)){celebrate(a);ENDED.push({id:a.id,t:Date.now()});if(ENDED.length>20)ENDED.shift()}
+  for(const a of data.agents)if(a.status==='done'&&AGLAST[a.id]&&['working','idle'].includes(AGLAST[a.id].status)&&!firedSet.has(a.id)){celebrate(a);ENDED.push({id:a.id,t:Date.now()});}
   AGLAST=Object.fromEntries(data.agents.map(a=>[a.id,a]));
   const n=s=>data.agents.filter(a=>a.status===s&&!firedSet.has(a.id)).length;sum.innerHTML=`<b>${n('working')}</b> au travail · <b>${n('idle')}</b> en pause · <b>${n('done')}</b> terminés · <b>${n('sleep')}</b> endormis · <b>${data.incidents.length}</b> convoqués${flash?'<br><i>'+esc(flash)+'</i>':''}`;
-  vei.innerHTML=data.agents.filter(a=>a.veille&&!firedSet.has(a.id)).sort((p,q)=>q.t-p.t).slice(0,12).map(a=>`<div class=m><b style="color:${TOOL[a.tool].c}">${esc(ident(a).name)}</b> <i>${esc(TOOL[a.tool].n)} · ${esc(a.project)} · ${a.status==='working'?'en cours':a.t?quand(a.t):'jamais lancée'}${a.next?' · prochain passage '+quand(a.next):''}</i><br>${esc(a.say||a.task||'(pas de message)')} ${a.t?repBtn(a.id):''}</div>`).join('')||'<i>Aucune veille détectée (tâche planifiée Codex, mot-clé « veille » ou session OpenCode archivée)</i>';
-  doing.innerHTML=data.agents.filter(a=>!firedSet.has(a.id)&&(a.status==='working'||a.status==='idle'&&a.act?.startsWith('❓'))).sort((p,q)=>q.boss-p.boss||q.t-p.t).slice(0,12).map(a=>`<div class=m data-sel="${esc(a.id)}" style="cursor:pointer"><b style="color:${TOOL[a.tool].c}">${esc(a.boss?'Patron '+TOOL[a.tool].n:ident(a).name)}</b> <i>${esc(a.project)}</i><br>🎯 ${esc(a.task)}${a.step?'<br>📋 Étape '+esc(a.step):''}<br><b>${esc(a.act||a.say||'🤔 réfléchit')}</b></div>`).join('')||'<i>Personne ne travaille</i>';
+  vei.innerHTML=data.agents.filter(a=>a.veille&&!firedSet.has(a.id)).sort((p,q)=>q.t-p.t).slice(0,12).map(a=>`<div class=m><b style="color:${TOOL[a.tool].c}">${esc(ident(a).name)}</b> <i>${esc(TOOL[a.tool].n)} · ${esc(a.project)} · ${a.status==='working'?'en cours':a.t?quand(a.t):'jamais lancée'}${a.next?' · prochain passage '+quand(a.next):''}</i><br>${esc(a.say||a.task||'(pas de message)')} ${a.t?repBtn(a.sessionId||a.id):''}</div>`).join('')||'<i>Aucune veille détectée (tâche planifiée Codex, mot-clé « veille » ou session OpenCode archivée)</i>';
+  renderDirectory();const activeDoing=doing.contains(document.activeElement)&&document.activeElement;
+  doing.innerHTML=data.agents.filter(a=>!firedSet.has(a.id)&&(a.ask||a.status==='working'||a.status==='idle'&&a.act?.startsWith('❓'))).sort((p,q)=>Number(!!q.ask)-Number(!!p.ask)||q.boss-p.boss||q.t-p.t).slice(0,12).map(a=>`<button class=m data-sel="${esc(a.id)}" style="cursor:pointer"><b style="color:${TOOL[a.tool].c}">${esc(a.boss?'Patron '+TOOL[a.tool].n:ident(a).name)}</b> <i>${esc(a.project)}</i><br>🎯 ${esc(a.task)}${a.step?'<br>📋 Étape '+esc(a.step):''}<br><b>${esc(a.ask?'❓ attend ta réponse':a.act||a.say||'🤔 réfléchit')}</b></button>`).join('')||'<i>Personne ne travaille</i>';restoreButton(doing,activeDoing)
   document.title=(data.incidents.length?'⚠ '+data.incidents.length+' · ':'')+n('working')+' au travail · Maison des agents';
-  renderInc();renderCard();winRender();
+  renderControl();renderInc();renderCard();winRender();
   log.innerHTML=data.chat.map(m=>`<div class=m><b style="color:${TOOL[m.tool].c}">${esc(nom(m.fromId,m.from))}</b> → <b>${esc(nom(m.toId,m.to))}</b> <i>${new Date(m.t).toLocaleTimeString()}</i><br>${esc(m.text)}</div>`).join('')||'<i>Rien pour l’instant</i>';
   rules.innerHTML=data.rules.map(r=>`<div class=m>• ${esc(r.text)} <i>(${esc(r.from)})</i></div>`).join('')||'<i>Aucune règle pour l’instant</i>'}catch(e){console.error(e)}}
-(async function poll(){await load();setTimeout(poll,2000)})();
+let pollTimer;
+document.addEventListener('visibilitychange',()=>{clearTimeout(pollTimer);refreshHouse()});
+async function refreshHouse(){await load();clearTimeout(pollTimer);pollTimer=setTimeout(refreshHouse,document.hidden?15000:2000)}
+(async function poll(){await refreshHouse()})();
 initGL();
 </script>

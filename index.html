@@ -1689,6 +1689,10 @@ function groundBG(){ // rez-de-chaussée : une salle par aile
 // ---- Annexes (ailes latérales), terrasse et sous-sol : se débloquent quand la population de la maison grandit ----
 const AW=170,SKYH=70,ANN=[['meeting',6,'G','L'],['music',8,'L','R'],['cinema',12,'L','R'],['workshop',14,'L','R']],TH={basement:10,terrace:16};   // [id, nombre d'agents requis, étage, côté]
 const BUILT=new Set(),SPC={};let AN=[],XO=0,XR=0,WT=500,hasT=false,hasB=false,base0=SKYH+138;
+// Les pièces construites restent d'une visite à l'autre, même quand il y a moins d'agents.
+const saveHouse=()=>{try{localStorage.setItem('maison-pieces',JSON.stringify({b:[...BUILT],d:nDorm,r:nR}))}catch{}};
+try{const h=JSON.parse(localStorage.getItem('maison-pieces')||'null'),ok=new Set(['meeting','music',...ANN.map(a=>a[0]),...Object.keys(TH)]),n=(v,max)=>Math.min(max,Math.max(1,v|0));if(h){for(const id of h.b||[])if(ok.has(id))BUILT.add(id);nDorm=n(h.d,MAXD);for(const k of KEYS)nR[k]=n(h.r?.[k],MAXR)}}catch{}
+for(const id of ['meeting','music','cinema','workshop','basement'])BUILT.add(id);nDorm=Math.max(nDorm,2);   // la maison est construite d'emblée (sans la terrasse), elle ne part plus de zéro
 const spotOf=(k,t,x,floor)=>{const o=SPC[k]||(SPC[k]={t,floor});o.x=x;return o};
 function awall(x0,F,col,t){t=t??F-110;R(B,x0,t,AW,F-t,col);for(let px=x0;px<x0+AW;px+=10)R(B,px,t,1,F-t,'rgba(0,0,0,.05)');R(B,x0,t,AW,3,'rgba(0,0,0,.12)');R(B,x0,F-24,AW,24,'rgba(0,0,0,.08)');
   R(B,x0,t-6,AW,6,'#6b4a2e');R(B,x0-3,t-11,AW+6,5,'#5a3d25');R(B,x0-3,t-11,AW+6,1,'#8a6240');if(NOEL)R(B,x0-3,t-14,AW+6,3,'#f4f8ff');R(B,x0,F,AW,10,'#8a6240');R(B,x0,F,AW,2,'#b58557');R(B,x0,t-6,2,F-t+16,'#4d331e');R(B,x0+AW-2,t-6,2,F-t+16,'#4d331e');return t}
@@ -1919,7 +1923,7 @@ function grow(all){const act={claude:0,codex:0,opencode:0};let sl=0;
   if(!BUILT.has('meeting')&&all.some(c=>c.parent&&!c.plan&&!c.loose&&all.some(b=>b.id===c.parent&&b.boss&&!b.ph))){BUILT.add('meeting');ch=true}
   const nt=all.filter(a=>!pend.has(a.id)).length;for(const [id,th] of ANN)if(nt>=th&&!BUILT.has(id)){BUILT.add(id);ch=true}for(const id in TH)if(nt>=TH[id]&&!BUILT.has(id)){BUILT.add(id);ch=true}   // la maison s'agrandit avec la population
   if(ch)layout();OVER=Math.max(0,sl-MAXD*BPF);const d=Math.min(MAXD,Math.max(1,Math.ceil(sl/BPF)));if(d>nDorm){nDorm=d;ch=true}
-  if(ch){layout();for(const p of Object.values(P))if(FY[p.floor]!==undefined){p.y=FY[p.floor];p.stair=false}rebuild()}}   // les étages ont bougé : chacun reste sur le sien (et l'escalier emprunté a pu disparaître)
+  if(ch){saveHouse();layout();for(const p of Object.values(P))if(FY[p.floor]!==undefined){p.y=FY[p.floor];p.stair=false}rebuild()}}   // les étages ont bougé : chacun reste sur le sien (et l'escalier emprunté a pu disparaître)
 
 // ---- Déplacements : escaliers entre les étages, café pour les inactifs, visites lors des messages, sortie des renvoyés ----
 // Oublie tout ce qui concerne les agents partis (sinon listes sans fin, places de détente prises par des absents, prénoms en double au retour).
@@ -2247,7 +2251,7 @@ function nextTune(current){
 }
 function playChoice(k){
   if(!SOUND)toggleSound();
-  if(!BUILT.has('music')){BUILT.add('music');layout();rebuild()}
+  if(!BUILT.has('music')){BUILT.add('music');saveHouse();layout();rebuild()}
   PIANO_REQ=k;
   repertoire=repertoire.filter(id=>id!==k);
   renderBar();toastC('♪ '+TUNES[k].n)
